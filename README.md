@@ -1,10 +1,10 @@
 <h1 align="center">roadfolio</h1>
 
-<p align="center"><b>A developer portfolio you drive through.</b><br>Scroll, and a stork drives a Beetle down the road. It parks at the end, climbs out of the window and flies you up a building where every window is one of your projects.</p>
+<p align="center"><b>A developer portfolio you drive through.</b><br>Scroll, and a Beetle takes a stork down the road. It parks where the road ends, the stork climbs out of the passenger window and flies you up a building where every window is one of your projects. One page, one continuous scene.</p>
 
 <p align="center"><a href="https://yenicibaha.github.io/roadfolio/"><b>Live demo</b></a> · <a href="https://github.com/new?template_name=roadfolio&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
-![A stork drives a car to a building, parks, climbs out and flies past its windows](docs/demo.gif)
+![A Beetle parks at the end of the road, a stork climbs out of the passenger window and flies past the windows of a building](docs/demo.gif)
 
 You edit one JSON file. No 3D knowledge needed.
 
@@ -87,4 +87,4 @@ Ideas, bug reports and pull requests are welcome. New themes, cars and buildings
 
 ## License
 
-The code is [MIT](LICENSE). The two 3D models are CC BY, so keep the small credit lines on the pages. Details are in [CREDITS.md](CREDITS.md).
+The code is [MIT](LICENSE). The two 3D models are CC BY, so keep the small credit lines on the page. Details are in [CREDITS.md](CREDITS.md).

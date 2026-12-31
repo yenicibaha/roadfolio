@@ -1,230 +1,112 @@
 ---
+// The text of the flight: one screen of scrolling for the building and one per window. The scene is Road.astro's.
 import "@fontsource/chakra-petch/latin-500.css";
 import "@fontsource/chakra-petch/latin-ext-500.css";
 import "@fontsource/chakra-petch/latin-700.css";
 import "@fontsource/chakra-petch/latin-ext-700.css";
 import CopyEmail from "./CopyEmail.astro";
-import Layout from "../layouts/Layout.astro";
-import { at, building, count, flats, sign, site } from "../lib/portfolio";
+import { at, building, count, flats, site } from "../lib/portfolio";
 import { labels as t } from "../lib/labels";
-import { birdFiles, towerFiles } from "../lib/tower";
-import beetle from "../assets/models/beetle.glb?url";
-import beetleSkin from "../assets/models/beetle.webp";
 
 const all = flats.toReversed();
 /** Put one track in assets/music and the button appears. */
 const music = site.music && Object.values(import.meta.glob<string>("../assets/music/*.{m4a,mp3}", { eager: true, query: "?url", import: "default" }))[0];
-const headline = [`${count},`, "one building"];
-const city = {
-  files: towerFiles, name: building.toUpperCase(), sign, bird: birdFiles, car: { model: beetle, skin: beetleSkin.src, plate: site.plate },
-  flats: flats.map((f) => ({ key: f.key, cover: f.cover, inside: f.inside })),
-};
 const link = (f: (typeof flats)[number]) => f.live ?? f.code;
 ---
 
-<Layout title={`${count}, one building – ${site.name}`} description={`${count} by ${site.name}, each behind its own glass: ${all.slice(0, 4).map((f) => f.name).join(", ")}${all.length > 4 ? " and more" : ""}.`} path="/building/">
-  <canvas class="city" aria-hidden="true"></canvas>
-  <img class="arrival" alt="" aria-hidden="true" hidden />
-  <script is:inline>
-    // Coming in by car: the last picture of the drive stays until the building itself is ready.
-    try { const last = sessionStorage.getItem("arrival"); sessionStorage.removeItem("arrival"); if (last && location.hash === "#fly") { const i = document.querySelector(".arrival"); i.src = last; i.hidden = false; document.documentElement.classList.add("arriving"); } } catch {}
-  </script>
-  <nav class="bar">
-    <a href={at("/")}>{t.portfolio}</a>
-    <span>{music && <button type="button" class="music" data-src={music} aria-pressed="false">{t.music}</button>}</span>
-  </nav>
-  <button type="button" class="play small" data-go={t.fly} data-stop={t.stop}></button>
-  <main class="street">
-    <section class="start">
-      <p class="name">{building}</p>
-      <h1>{headline[0]}<br />{headline[1]}</h1>
-      <p class="lead">{site.name}, {site.role}</p>
-      <button type="button" class="play big">{t.start}</button>
-      <p class="or">{t.scroll}</p>
-    </section>
-    <ol>
-      {flats.map((f, i) => (
-        <li id={`flat-${i + 1}`}>
-          <article class="card">
-            <div>
-              <h2>{f.name}</h2>
-              <p class="address">{t.floor} {f.floor}, {f.glass} {t.glass}</p>
-              <p>{f.short ?? f.text}</p>
-              <p class="tech">{f.tech}</p>
-              {link(f) && <a class="go" href={link(f)}>{f.live ? (f.liveLabel ?? t.live) : t.code}<span class="hidden"> {f.name}</span></a>}
-            </div>
-          </article>
-        </li>
-      ))}
-    </ol>
-    <section class="end">
-      <h2>{headline.join(" ")}</h2>
-      <ul class="live">{all.map((f) => <li><a href={link(f) ?? `#flat-${flats.indexOf(f) + 1}`}>{f.name}</a></li>)}</ul>
-      <p class="contact-links">
-        <CopyEmail label={t.copyEmail} />
-        {site.github && <a href={`https://github.com/${site.github}`}>GitHub</a>}
-        {site.links.map((l) => <a href={at(l.url)}>{l.label}</a>)}
-      </p>
-    </section>
-  </main>
-  <nav class="dock" aria-label={t.apps}>
-    {flats.map((f, i) => <a href={`#flat-${i + 1}`} aria-label={f.name} title={f.name}><span aria-hidden="true">{f.name.slice(0, 2)}</span></a>)}
-  </nav>
-  <p class="credit">3D: <a href="https://sketchfab.com/3d-models/none-224ec84e92424611a1ba9178b663be0b">chernyi.r</a>, <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>{`, ${t.adapted}`}</p>
-  <script type="application/json" id="city-data" set:html={JSON.stringify(city)} />
-</Layout>
+{music && <button type="button" class="music" data-src={music} aria-pressed="false">{t.music}</button>}
+<button type="button" class="play" data-go={t.fly} data-stop={t.stop}></button>
+<div class="street" id="building" style={`--stops: ${flats.length + 2}`}>
+  <section class="start">
+    <p class="name">{building}</p>
+    <h2>{count},<br />one building</h2>
+  </section>
+  <ol>
+    {flats.map((f, i) => (
+      <li id={`flat-${i + 1}`}>
+        <article class="card">
+          <div>
+            <h3>{f.name}</h3>
+            <p class="address">{t.floor} {f.floor}, {f.glass} {t.glass}</p>
+            <p>{f.short ?? f.text}</p>
+            <p class="tech">{f.tech}</p>
+            {link(f) && <a class="go" href={link(f)}>{f.live ? (f.liveLabel ?? t.live) : t.code}<span class="hidden"> {f.name}</span></a>}
+          </div>
+        </article>
+      </li>
+    ))}
+  </ol>
+  <section class="end">
+    <h2>{count}, one building</h2>
+    <ul class="live">{all.map((f) => <li><a href={link(f) ?? `#flat-${flats.indexOf(f) + 1}`}>{f.name}</a></li>)}</ul>
+    <p class="contact-links">
+      <CopyEmail label={t.copyEmail} />
+      {site.github && <a href={`https://github.com/${site.github}`}>GitHub</a>}
+      {site.links.map((l) => <a href={at(l.url)}>{l.label}</a>)}
+    </p>
+  </section>
+</div>
+<nav class="dock" aria-label={t.apps}>
+  {flats.map((f, i) => <a href={`#flat-${i + 1}`} aria-label={f.name} title={f.name}><span aria-hidden="true">{f.name.slice(0, 2)}</span></a>)}
+</nav>
+<p class="credit">3D: <a href="https://sketchfab.com/3d-models/none-224ec84e92424611a1ba9178b663be0b">chernyi.r</a>, <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>{`, ${t.adapted}`}</p>
 
-<script>
-  import { createCity } from "../scripts/city";
-  import { createMusic } from "../scripts/music";
-
-  const player = document.querySelector<HTMLButtonElement>(".music"), music = player && createMusic(player);
-
-  const canvas = document.querySelector<HTMLCanvasElement>(".city")!;
-  const items = [...document.querySelectorAll<HTMLElement>(".street ol > li")], tabs = [...document.querySelectorAll<HTMLElement>(".dock a")];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let city: ReturnType<typeof createCity> | undefined;
-  try {
-    city = createCity({ canvas, still, onReady: () => document.documentElement.classList.add("seen"), ...JSON.parse(document.getElementById("city-data")!.textContent!) });
-  } catch (e) { if (location.hostname === "localhost") console.error(e); } // Without WebGL the page stays a plain list.
-
-  if (city) {
-    const town = city, root = document.documentElement;
-    root.classList.add("fly");
-    if (import.meta.env.DEV || location.hostname === "localhost") Object.assign(window, { town });
-    let step = 1, now = -2, arriving = root.classList.contains("arriving");
-    const where = () => scrollY / step;
-    const update = () => {
-      const u = where(), near = Math.round(u), k = Math.abs(u - near) < 0.34 && (near !== 1 || u > 0.9) ? near : -1;
-      still ? town.jump(near) : town.fly(u);
-      root.classList.toggle("away", u > 0.3); if (!arriving && (u < 0.3 || u > 0.9)) root.classList.remove("arriving");
-      if (k === now) return;
-      now = k;
-      items.forEach((li, i) => li.classList.toggle("on", i + 1 === k));
-      tabs.forEach((a, i) => (i + 1 === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-    };
-    const measure = () => { step = items[0].offsetHeight; town.resize(); update(); };
-    town.start(); measure(); town.jump(where());
-    addEventListener("scroll", update, { passive: true });
-    let wide = innerWidth;
-    addEventListener("resize", () => { if (innerWidth !== wide || matchMedia("(hover: hover)").matches) { wide = innerWidth; measure(); } });
-    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") town.point(e.clientX, e.clientY); }, { passive: true });
-    document.querySelector(".street")!.addEventListener("click", (e) => {
-      const m = e as MouseEvent;
-      if (!(m.target as Element).closest("a, button, .card")) town.knock(m.clientX, m.clientY);
-    });
-    // Play: glides from one lit window to the next and rests at each, until the visitor takes over.
-    const last = items.length + 1, FLY = 2600, REST = 6200, TAKEOFF = 8000; // the first leg shows the stork leaving its car
-    let trip = 0;
-    const stop = () => { cancelAnimationFrame(trip); trip = 0; root.classList.remove("playing"); };
-    const play = () => {
-      let from = where() > last - 0.05 ? 0 : where(), to = Math.floor(from + 0.02) + 1, since = performance.now();
-      root.classList.add("playing");
-      if (from === 0) scrollTo({ top: 0, behavior: "instant" });
-      const next = (ms: number) => {
-        const t = Math.max(0, ms - since), span = Math.max(500, (from < 1 ? TAKEOFF : FLY) * (to - from));
-        scrollTo({ top: (from + (to - from) * Math.min(1, t / span)) * step, behavior: "instant" });
-        if (t > span && to >= last) return stop();
-        if (t > span + REST) { from = to; to++; since = ms; }
-        trip = requestAnimationFrame(next);
-      };
-      trip = requestAnimationFrame(next);
-    };
-    document.querySelectorAll(".play").forEach((b) => b.addEventListener("click", () => { if (trip) stop(); else { play(); music?.begin(); } }));
-    for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, (e) => { if (trip && !(e.target as Element).closest?.(".play")) stop(); }, { passive: true });
-    document.querySelector(".dock")!.addEventListener("click", stop);
-    // Coming in by car from the portfolio: the page opens next to the parked car and the flight starts by itself.
-    if (location.hash === "#fly") {
-      history.replaceState(null, "", location.pathname);
-      if (!still && arriving) { const at = step * 0.48; history.scrollRestoration = "manual"; scrollTo({ top: at, behavior: "instant" }); town.jump(0.48); arriving = false; const wait = setInterval(() => { if (canvas.classList.contains("ready")) { clearInterval(wait); setTimeout(() => { if (Math.abs(scrollY - at) < 40 && !trip) { play(); music?.begin(); } }, 900); } }, 100); }
-    }
-    document.addEventListener("visibilitychange", () => town.pause(document.hidden));
-  }
-</script>
-
-<style is:global>
-  body:has(.city) { padding: 0; font-family: "Chakra Petch", "Inter", system-ui, sans-serif; font-weight: 500; }
-</style>
 <style>
-  /* On html, not body: a body background would cover the canvas behind the page. */
-  :global(html:has(.city)) { background: linear-gradient(#0d1a45, #26305f 45%, #5f466b 72%, #1b1a2b 74%) fixed; }
-  .city { position: fixed; inset: 0; z-index: -1; display: none; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.8s; }
-  .city.ready { opacity: 1; }
-  .arrival { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100lvh; object-fit: cover; }
-  .start { transition: opacity 0.4s, visibility 0.4s; }
-  :global(.fly.away) .start, :global(.arriving) .start { opacity: 0; visibility: hidden; }
-  :global(.fly) .city { display: block; }
-  .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; }
-  .bar a, .music { padding: 14px 18px; text-decoration: none; text-shadow: 0 1px 6px #000; }
-  .bar span { display: flex; }
-  .music { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-  .music::before { content: "♪"; margin-right: 7px; opacity: 0.55; }
-  .music::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
-  .music[aria-pressed="true"]::before { opacity: 1; }
-  .music[aria-pressed="true"]::after { background: var(--accent); border-color: var(--accent); }
-  .music:hover, .bar a:hover, .go:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  main { max-width: none; border: 0; background: none; }
+  .street { margin: var(--end) calc(50% - 50vw) 0; font-family: "Chakra Petch", "Inter", system-ui, sans-serif; font-weight: 500; }
   section { margin: 0; border: 0; background: none; }
   ol { list-style: none; margin: 0; padding: 0; }
-  h1 { margin: 0 0 14px; font-size: clamp(44px, 7.6vw, 104px); font-weight: 700; line-height: 0.96; letter-spacing: -0.025em; text-wrap: balance; }
-  .name { margin: 0 0 12px; font-size: 22px; font-weight: 700; } 
-  h2 { padding: 0; border: 0; font-weight: 700; }
-  .start, .end { display: flex; flex-direction: column; align-items: center; padding: 104px 16px 0; text-align: center; font-size: 19px; text-shadow: 0 2px 14px #000, 0 0 40px #05071a; }
-  .end { padding-top: 112px; }
+  h2 { margin: 0 0 14px; padding: 0; border: 0; font-size: clamp(44px, 7.6vw, 104px); font-weight: 700; line-height: 0.96; letter-spacing: -0.025em; text-wrap: balance; }
+  .name { margin: 0 0 12px; font-size: 22px; font-weight: 700; }
+  .start, .end { display: flex; flex-direction: column; align-items: center; padding: 104px 16px 64px; text-align: center; font-size: 19px; text-shadow: 0 2px 14px #000, 0 0 40px #05071a; }
   .end h2 { font-size: clamp(34px, 7vw, 56px); line-height: 1.05; margin-bottom: 6px; }
   .live { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; max-width: min(1000px, 100%); margin: 0; padding: 0; list-style: none; }
   .live li { padding: 0; }
   .live a { color: var(--accent); }
-  .play { border: 0; background: var(--accent); color: #23130a; font: 700 18px/1 "Chakra Petch", sans-serif; cursor: pointer; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; }
+  .music, .play, .dock, .credit { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+  :global(.fly.away) :is(.music, .play, .dock, .credit) { opacity: 1; visibility: visible; }
+  .music { position: fixed; z-index: 3; top: 4px; right: 4px; padding: 14px 14px; border: 0; background: none; color: inherit; font: 500 17px/1.2 "Chakra Petch", sans-serif; text-shadow: 0 1px 6px #000; cursor: pointer; }
+  .music::before { content: "♪"; margin-right: 7px; opacity: 0.55; }
+  .music::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
+  .music[aria-pressed="true"]::before { opacity: 1; }
+  .music[aria-pressed="true"]::after { background: var(--accent); border-color: var(--accent); }
+  .music:hover, .go:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .play { position: fixed; z-index: 3; top: 8px; left: 50%; padding: 11px 15px; border: 0; border-radius: 10px; background: var(--accent); color: #23130a; font: 700 16px/1 "Chakra Petch", sans-serif; transform: translateX(-50%); cursor: pointer; }
   .play::before { content: ""; display: inline-block; margin-right: 9px; border: solid transparent; border-width: 7px 0 7px 12px; border-left-color: currentColor; vertical-align: -2px; }
+  .play::after { content: attr(data-go); }
+  :global(.playing) .play::after { content: attr(data-stop); }
+  :global(.playing) .play::before { width: 12px; height: 13px; border-width: 0 4px; border-color: currentColor; }
   .play:hover { background: var(--accent-light); }
-  .play.big { margin-top: 10px; padding: 15px 24px; border-radius: 12px; }
-  .play.small { position: fixed; z-index: 3; top: 8px; left: 50%; padding: 11px 15px; border-radius: 10px; font-size: 16px; transform: translateX(-50%); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
-  .play.small::after { content: attr(data-go); }
-  :global(.playing) .play.small::after { content: attr(data-stop); }
-  :global(.playing) .play.small::before { width: 12px; height: 13px; border-width: 0 4px; border-color: currentColor; }
-  :global(.playing) .play.small, :global(.away) .play.small { opacity: 1; visibility: visible; }
-  :global(html:not(.fly)) .play, :global(html:not(.fly)) .or { display: none; }
-  .or { margin-top: 8px; font-size: 16px; }
-  .credit { position: fixed; z-index: 3; left: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); margin: 0; font-size: 9px; line-height: 1.3; color: rgb(214 219 240 / 0.62); }
-  .credit a { color: inherit; text-decoration: none; }
-  .credit a:hover { text-decoration: underline; }
-  .contact-links { display: flex; gap: 22px; margin-top: 8px; }
+  .credit { position: fixed; z-index: 3; left: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); padding: 0; line-height: 1.3; }
   .card { display: flex; gap: 14px; max-width: 460px; margin: 0 auto; padding: 16px 18px; background: rgb(8 10 26 / 0.86); border: 1px solid rgb(255 205 140 / 0.28); border-radius: 14px; font-size: 16px; line-height: 1.4; }
-    .card h2 { font-size: 23px; line-height: 1.15; }
+  .card h3 { font-size: 23px; font-weight: 700; line-height: 1.15; }
   .address { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
   .tech { font-size: 14px; color: #a9afc8; margin: 4px 0 6px; }
   .go { display: inline-block; padding: 2px 0; font-weight: 700; color: var(--accent); text-decoration: underline; }
   .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .dock { display: none; }
-  /* Plain list, used when the 3D street cannot start. */
-  li { padding: 8px 16px; }
-  :global(html:not(.fly)) .end { padding-bottom: 64px; }
-
-  /* Every flat is one screen of scrolling; its card waits at the bottom. */
-  :global(.fly) .start, :global(.fly) ol > li { height: 110vh; height: 110lvh; padding-bottom: 0; }
-  :global(.fly) .end { height: 100vh; height: 100lvh; }
-  :global(.fly) .card { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(68px + env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; transform: translateY(14px); }
-  :global(.fly.seen) .card { transition: opacity 0.35s, transform 0.35s, visibility 0.35s; }
-  :global(.fly) ol > li.on .card { opacity: 1; visibility: visible; transform: none; }
-  :global(.fly) .dock { position: fixed; z-index: 2; inset: auto 0 0; display: flex; justify-content: center; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(4 5 16 / 0.85) 40%); }
-  .dock a { flex: 0 1 48px; display: grid; place-items: center; height: 46px; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; }
-  .dock span { display: grid; place-items: center; width: min(30px, 7.4vw); height: 30px; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 8px; background: rgb(8 10 26 / 0.7); color: #fff; font-size: 13px; font-weight: 700; }
+  .dock { position: fixed; z-index: 2; inset: auto 0 0; display: flex; justify-content: center; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(4 5 16 / 0.85) 40%); }
+  .dock a { flex: 0 1 48px; display: grid; place-items: center; height: 46px; opacity: 0.6; text-decoration: none; transition: opacity 0.2s, transform 0.2s; }
+  .dock span { display: grid; place-items: center; width: min(30px, 7.4vw); height: 30px; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 8px; background: rgb(8 10 26 / 0.7); color: #fff; font: 700 13px/1 "Chakra Petch", sans-serif; }
   .dock a[aria-current] span { background: var(--accent); color: #14100a; border-color: transparent; }
   .dock a:hover, .dock a[aria-current] { opacity: 1; }
   .dock a[aria-current] { transform: translateY(-3px) scale(1.18); }
-  @media (max-width: 899px) { :global(.fly) .credit { bottom: calc(58px + env(safe-area-inset-bottom)); } :global(.fly) .card { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+  li { padding: 8px 16px; } /* the plain list, for when the scene cannot start */
+
+  /* Every stop is one screen of scrolling. Its text stays in place and shows while the stork rests there. */
+  :global(.fly) .street { height: calc(var(--stops) * 110vh); height: calc(var(--stops) * 110lvh); }
+  :global(.fly) ol > li { height: 110vh; height: 110lvh; padding: 0; }
+  :global(.fly) :is(.start, .end) { position: fixed; z-index: 1; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.45s, visibility 0.45s; pointer-events: none; }
+  :global(.fly) .street.first .start, :global(.fly) .street.last .end { opacity: 1; visibility: visible; }
+  :global(.fly) .end :is(a, button) { pointer-events: auto; }
+  :global(.fly) .card { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.35s, transform 0.35s, visibility 0.35s; }
+  :global(.fly) ol > li.on .card { opacity: 1; visibility: visible; transform: none; }
+  @media (max-width: 899px) { .credit { bottom: calc(58px + env(safe-area-inset-bottom)); } }
   /* Next to the building where there is room, above it elsewhere. */
   @media (min-aspect-ratio: 21/20) {
-    .start, .end { align-items: flex-start; justify-content: center; max-width: none; padding: 0 0 40px clamp(24px, 6vw, 110px); text-align: left; }
+    .start, .end { align-items: flex-start; justify-content: center; padding: 0 0 40px clamp(24px, 6vw, 110px); text-align: left; }
     .start > *, .end > * { max-width: 46vw; }
-    .lead { margin-left: 0; }
     .live { justify-content: flex-start; }
   }
-  @media (min-width: 900px) and (min-height: 600px) {
-    :global(.fly) .card { left: 48px; right: auto; bottom: 96px; width: 400px; }
-  }
-  @media (prefers-reduced-motion: reduce) { :global(.fly.seen) .card, .dock a { transition: none; } }
-  /* Narrow screens: the flight button moves below the bar, clear of the music button. */
-  @media (max-width: 480px) { .play.small { top: calc(58px + env(safe-area-inset-top)); } }
+  @media (min-width: 900px) and (min-height: 600px) { :global(.fly) .card { left: 48px; right: auto; bottom: 96px; width: 400px; } }
+  @media (prefers-reduced-motion: reduce) { :global(.fly) .card, .dock a { transition: none; } }
 </style>

@@ -1,6 +1,6 @@
 import {
   BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, Group, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial,
-  ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4, type Material, type PerspectiveCamera, type Texture,
+  ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4, type Material, type Texture,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import plan from "../lib/tower.json";
@@ -13,28 +13,14 @@ export const VIEW = 2 * Math.tan(MathUtils.degToRad(20));
 export const box = (key: string) => { const b = plan.boxes[key as Key], h = (b.w - 0.7) / 2.048 + 0.7; return { ...b, h, cx: b.x, cy: b.y + h / 2 }; };
 /** All glass boxes, from the lowest to the highest. A portfolio with fewer projects lights the upper ones. */
 export const BOXES = Object.keys(plan.boxes);
-/** The street, in metres: it passes the building, and the road the visitor came on ends at it. The Beetle is 1.7 wide. */
-export const STREET = { z: 20.05, half: 3.05 }, CAR = 1.7;
-/** Where the Beetle parks: along the kerb in front of the door, the driver's side to the street. */
-export const PARKED = { x: -9, z: STREET.z - STREET.half + 1.25, turn: Math.PI / 2 };
-/** Next to the parked car, where the driver gets out. */
-export function kerbside(aspect: number) {
-  const wide = aspect > 1.05; return { pos: new Vector3(wide ? -15.5 : -13, 2.3, wide ? 29 : 32), look: new Vector3(wide ? -7.6 : -8.4, wide ? 2.6 : 3.4, 16), shift: new Vector2(0, 0) };
-}
-/** The last metres of the drive: straight on, left into the street, to the kerb. `v` from 0 to 1. */
-export function parking(v: number, z0: number) {
-  const x0 = STREET.half / 2, r = 4, a = z0 - PARKED.z - r, b = (Math.PI * r) / 2, c = x0 - r - PARKED.x, s = v * (a + b + c);
-  if (s < a) return { x: x0, z: z0 - s, turn: 0 };
-  if (s < a + b) { const t = (s - a) / r; return { x: x0 - r + r * Math.cos(t), z: PARKED.z + r - r * Math.sin(t), turn: t }; }
-  return { x: x0 - r - (s - a - b), z: PARKED.z, turn: PARKED.turn };
-}
+/** The road ends at the building in a half circle; `z` is its middle, in metres. The Beetle is 1.7 wide. */
+export const STREET = { half: 3.05 }, CAR = 1.7;
 
-/** The first look at the building, also the last picture of the drive. `shift` moves the picture, as parts of the screen. */
+/** The first look at the building, once the stork has taken off. `shift` moves the picture, as parts of the screen. */
 export function hero(aspect: number) {
   const wide = aspect > 1.05, d = wide ? 124 : 176;
   return { pos: new Vector3(-0.42 * d, wide ? 11 : 15, 0.9 * d), look: new Vector3(0, 33, -4), shift: new Vector2(wide ? -0.2 : 0, wide ? 0.075 : -0.1) };
 }
-export function aimAt(camera: PerspectiveCamera, look: Vector3, shift: { x: number; y: number }, w: number, h: number) { camera.lookAt(look); camera.setViewOffset(w, h, shift.x * w, shift.y * h, w, h); }
 
 const DUSK = `vec3 dusk(float y){ vec3 c = mix(vec3(.300,.130,.125), vec3(.125,.080,.165), smoothstep(-.01,.13,y)); c = mix(c, vec3(.030,.048,.135), smoothstep(.08,.42,y)); return mix(c, vec3(.008,.017,.060), smoothstep(.35,.95,y)); }`;
 
@@ -175,7 +161,7 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
 
   // ---- wet paving: the building stands upside down below it and shines through
   { // street lamps, one over every pool of light
-    const at = Array.from({ length: 9 }, (_, i) => (i - 4) * 28 + 0), z = STREET.z - STREET.half - 0.8, posts = at.map((x) => new BoxGeometry(0.16, 7, 0.16).translate(x, 3.5, z)), arms = at.map((x) => new BoxGeometry(0.12, 0.12, 1.7).translate(x, 7, z + 0.8));
+    const at = [-42, -14, 14, 42], z = 16.2, posts = at.map((x) => new BoxGeometry(0.16, 7, 0.16).translate(x, 3.5, z)), arms = at.map((x) => new BoxGeometry(0.12, 0.12, 1.7).translate(x, 7, z + 0.8));
     put(mergeGeometries([...posts, ...arms]), fade({ color: "#15161f" }), world); put(mergeGeometries(at.map((x) => new BoxGeometry(0.34, 0.1, 0.9).translate(x, 6.9, z + 1.2))), fade({ color: "#ffe2b4" }), world);
   }
   const mirror = body.clone(); mirror.scale.y = -1; world.add(mirror);
@@ -183,22 +169,13 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
   const floor = put(new PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), new ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { map: { value: load(files.ground) }, full },
     vertexShader: "varying vec3 w; varying float dist; void main(){ w = position; vec4 v = modelViewMatrix * vec4(position, 1.); dist = length(v.xyz)/length(modelMatrix[0].xyz); gl_Position = projectionMatrix * v; }",
-    fragmentShader: `#define STREET_Z ${STREET.z.toFixed(3)}
-      #define HALF ${STREET.half.toFixed(3)}
-      uniform sampler2D map; uniform float full; varying vec3 w; varying float dist;
+    fragmentShader: `uniform sampler2D map; uniform float full; varying vec3 w; varying float dist;
       void main(){ vec2 u = vec2((w.x + 40.)/80., (40. - w.z)/50.), e = smoothstep(vec2(0.), vec2(.22), u)*smoothstep(vec2(0.), vec2(.22), 1. - u);
         float in_ = e.x*e.y*mix(1. - smoothstep(11., 19., w.z), 1., full); vec3 tex = texture2D(map, clamp(u, 0., 1.)).rgb;
         vec3 c = mix(vec3(.030,.030,.052), tex*.72, in_); c = mix(c, vec3(.075,.050,.085), smoothstep(90., 520., dist)*full);
-        // The street and the road that leads to it, with kerbs, lines and the pools of light under the lamps.
-        float px = fwidth(w.x) + fwidth(w.z), sx = abs(w.z - STREET_Z), rx = w.z > STREET_Z ? abs(w.x) : 1e3, near = min(sx, rx), far = 1. - smoothstep(150., 420., dist);
-        float walk = 1. - smoothstep(HALF + 2.6, HALF + 2.6 + px, near), way = 1. - smoothstep(HALF, HALF + px, near), kerb = walk*(1. - way)*(1. - smoothstep(.22, .22 + px, near - HALF));
-        vec2 t = fract(w.xz/1.3), slab = smoothstep(0., .04 + px, min(t, 1. - t)); 
-        c = mix(c, vec3(.078,.070,.092)*(.72 + .28*mix(1., slab.x*slab.y, far)), walk*full*(1. - in_*.35)); c = mix(c, vec3(.23,.22,.25), kerb*full);
-        float edge = (1. - smoothstep(.07, .07 + px, abs(sx - HALF*.9)))*step(HALF, rx) + (1. - smoothstep(.07, .07 + px, abs(rx - HALF*.9)))*step(HALF, sx);
-        float dash = (1. - smoothstep(.07, .07 + px, sx))*step(.5, fract(w.x/5.))*step(HALF + 1., abs(w.x)) + (1. - smoothstep(.07, .07 + px, rx))*step(.5, fract(w.z/5.))*step(HALF + 1., sx);
-        c = mix(c, vec3(.0135,.015,.034), way*full); c = mix(c, vec3(.62,.66,.82), min(edge, 1.)*way*full*far); c = mix(c, vec3(1.,.55,.20), min(dash, 1.)*way*full*far);
-        float lx = (fract((w.x + 14.)/28.) - .5)*28., pool = exp(-(lx*lx + pow(w.z - STREET_Z + HALF + .8, 2.))/22.)*step(abs(w.x), 126.); c += vec3(1.,.66,.36)*pool*mix(.10, .20, walk)*full;
-        float a = mix(.84, 1., max(smoothstep(200., 420., dist), walk*.75)); gl_FragColor = vec4(c, mix(in_*.96, a, full));
+        // Pools of light under the lamps. The road itself is drawn by the road.
+        float lx = (fract((w.x + 28.)/28.) - .5)*28., pool = exp(-(lx*lx + pow(w.z - 16.2, 2.))/26.)*step(abs(w.x), 56.); c += vec3(1.,.66,.36)*pool*.16*full;
+        float a = mix(.84, 1., smoothstep(200., 420., dist)); gl_FragColor = vec4(c, mix(in_*.96, a, full));
         #include <colorspace_fragment>
       }`,
   }), root); floor.renderOrder = 1; floor.position.y = 0.01;

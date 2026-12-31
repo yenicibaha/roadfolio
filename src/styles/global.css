@@ -8,6 +8,7 @@
   --sheet: rgb(5 7 20 / 0.76);
   --gap: 150px;
   --pad: 24px;
+  --end: 130px; /* free view of the end of the road */
   --accent: #ffd9a0;
   --accent-light: #ffe8c4;
   --glow-a: rgb(120 60 200 / 0.4);
@@ -27,7 +28,7 @@ html {
     radial-gradient(55% 40% at 12% 22%, var(--glow-b), transparent),
     var(--sky) fixed;
 }
-body { color: var(--text); font: 400 17px/1.6 "Inter", system-ui, sans-serif; padding: 32px 24px 130px; }
+body { color: var(--text); font: 400 17px/1.6 "Inter", system-ui, sans-serif; padding: 32px 24px 0; }
 main, .top { max-width: 960px; margin: 0 auto; }
 .top, section { background: var(--sheet); border: 1px solid var(--line); }
 /* Boxes with an open stretch between them: the road behind shows there. */
@@ -94,8 +95,8 @@ h3 { font-size: 18px; line-height: 1.4; }
   .posters article:last-child:nth-child(odd) .poster { border: 0; border-right: 1px solid var(--line); }
 }
 @media (max-width: 700px) {
-  :root { --pad: 16px; --gap: 230px; }
-  body { padding: 16px 16px 345px; font-size: 16px; }
+  :root { --pad: 16px; --gap: 230px; --end: 345px; }
+  body { padding: 16px 16px 0; font-size: 16px; }
   .top a { height: 48px; padding: 0 12px; }
   .lead { font-size: 19px; }
   .intro h1 { padding: 56px 0 44px; }

@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import CopyEmail from "./CopyEmail.astro";
+import Building from "./Building.astro";
 import Road from "./Road.astro";
 import { at, projects, site } from "../lib/portfolio";
 import { labels as t } from "../lib/labels";
@@ -26,7 +27,7 @@ const github = site.github && `https://github.com/${site.github}`;
       <p class="lead">{site.intro}</p>
       {site.status && <p><strong>{site.status}</strong></p>}
       <p class="links">
-        <a href={at("/building/")}>{t.tour}</a>
+        <a href="#building">{t.tour}</a>
         {site.cv && <a href={at(site.cv)}>{t.cv}</a>}
         {github && <a href={github}>GitHub</a>}
       </p>
@@ -120,4 +121,6 @@ const github = site.github && `https://github.com/${site.github}`;
       <p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>
     </section>
   </main>
+
+  <Building />
 </Layout>

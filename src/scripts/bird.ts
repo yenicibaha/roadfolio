@@ -52,5 +52,5 @@ export function createBird(files: BirdFiles, onLoad = () => {}) {
   };
 }
 
-/** Puts the driver behind the wheel of a car one unit wide, its neck out of the window. */
-export function seat(car: Group, driver: Group) { driver.position.set(-0.43, 0.62, -0.02); driver.rotation.set(0, 0, 0.42); driver.scale.setScalar(0.46); car.add(driver); }
+/** Puts the stork in the passenger seat of a car one unit wide, its neck out of the right window. */
+export function seat(car: Group, driver: Group) { driver.position.set(0.43, 0.62, -0.02); driver.rotation.set(0, 0, -0.42); driver.scale.setScalar(0.46); car.add(driver); }

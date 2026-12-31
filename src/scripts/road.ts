@@ -1,56 +1,61 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, DirectionalLight, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
+  BoxGeometry, BufferAttribute, BufferGeometry, DirectionalLight, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Scene, ShaderMaterial, Vector3, WebGLRenderer,
 } from "three";
 import { createCar, type CarFiles } from "./car";
 import { createPace } from "./pace";
 import { createBird, seat, type BirdFiles } from "./bird";
-import { CAR, STREET, createTower, hero, kerbside, parking, type TowerFiles } from "./tower";
+import { createFlight } from "./flight";
+import { CAR, STREET, createTower, type TowerFiles } from "./tower";
 
-// The road keeps to one margin and changes sides wherever the page changes sections. It ends with the page.
+// The road keeps to one margin and changes sides wherever the page changes sections. It ends in front of the building,
+// where the stork gets out and flies. Road, car and building share one scene and one ground from start to end.
 const EYE = 2.6, FAR = 95, SHEET = 960;
 const SPEED = 0.024, START = 3; // road units per scrolled pixel, and where the page's top is
 const SWING = 2.4, TURN = 2.6, TURNS = 8; // how far a crossing goes sideways, how long it takes, the most there can be
+const REAR = 48; // how much of the road behind the car is drawn once the camera looks back
 
-interface House { name: string; sign: [string, string]; covers: string[]; files: TowerFiles; car: CarFiles; bird: BirdFiles }
+interface House { name: string; sign: [string, string]; flats: { key: string; cover: string; inside: string }[]; files: TowerFiles; car: CarFiles; bird: BirdFiles }
 
 export function createRoad(canvas: HTMLCanvasElement, still: boolean, house: House, onStop: (atEnd: boolean) => void) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   const scene = new Scene(), camera = new PerspectiveCamera(50, 1, 0.1, 2000);
   const turns = new Array<number>(TURNS).fill(1e5);
   let half = 1, end = 1e5;
   // 1 in the right margin, -1 in the left one.
   const side = (s: number) => turns.reduce((v, c, i) => v - (i % 2 ? -1 : 1) * (1 + Math.tanh((s - c) / TURN)), 1);
   const x = (s: number) => SWING * side(s);
-  const y = (s: number) => 0.55 * Math.sin(s * 0.083) + 0.3 * Math.sin(s * 0.19);
+  // Hills, level again well before the building.
+  const y = (s: number) => (0.55 * Math.sin(s * 0.083) + 0.3 * Math.sin(s * 0.19)) * (1 - MathUtils.smoothstep(s, end - 62, end - 46));
   const slope = (f: (s: number) => number, s: number) => (f(s + 0.05) - f(s - 0.05)) / 0.1;
 
   // ---- squared ground with the road drawn into it
-  const uniforms = { s: { value: 0 }, turns: { value: turns }, half_: { value: 1 }, keep: { value: 1 }, base: { value: 0 }, mid: { value: 0 }, end: { value: end } };
+  const uniforms = { s: { value: 0 }, turns: { value: turns }, half_: { value: 1 }, keep: { value: 1 }, base: { value: 0 }, mid: { value: 0 }, end: { value: end }, rear: { value: 0 } };
   const ground = new Mesh(new PlaneGeometry(1, 1, 1, 260), new ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     // The bends are worked out per row of the ground, not per pixel: that was most of the cost of a frame.
-    vertexShader: `uniform float s, base, mid, turns[${TURNS}]; varying vec2 w, bend; varying float d;
+    vertexShader: `uniform float s, base, mid, end, rear, turns[${TURNS}]; varying vec2 w, bend; varying float d;
       float road(float s){ float v = 1., k = 1.; for (int i = 0; i < ${TURNS}; i++) { v -= k*(1. + tanh(clamp((s - turns[i])/${TURN}, -9., 9.))); k = -k; } return ${SWING}*v; }
-      void main(){ float t = uv.y; d = mix(.6, ${FAR}., t*t); w = vec2(mid + position.x*(30. + d*5.), s + d); bend = vec2(road(w.y), (road(w.y+.05) - road(w.y-.05))/.1);
-        float h = .55*sin(w.y*.083) + .3*sin(w.y*.19) - base;
+      void main(){ float t = uv.y; d = mix(.6 - rear, ${FAR}., t*t); w = vec2(mid + position.x*(30. + abs(d)*5.), s + d); bend = vec2(road(w.y), (road(w.y+.05) - road(w.y-.05))/.1);
+        float h = .55*sin(w.y*.083) + .3*sin(w.y*.19); h = h*(1. - smoothstep(end - 62., end - 46., w.y)) - base;
         gl_Position = projectionMatrix * viewMatrix * vec4(w.x, h, -d, 1.); }`,
-    fragmentShader: `uniform float half_, end, keep; varying vec2 w, bend; varying float d;
+    fragmentShader: `uniform float half_, end, keep, rear; varying vec2 w, bend; varying float d;
       float line(float v, float width){ float f = fwidth(v); return 1. - smoothstep(width, width + f*1.4, abs(v)); }
       void main(){
         float off = (w.x - bend.x)/sqrt(1. + bend.y*bend.y), over = w.y - (end - half_);
         float mid_ = off; if (over > 0.) off = length(vec2(off, over)); // the road closes in a half circle
         vec2 g = w/1.6, f = fwidth(g), n = abs(fract(g - .5) - .5)/max(f, vec2(1e-4)); vec2 q = (1. - min(n, 1.))*(1. - smoothstep(.12, .5, f));
-        vec4 c = vec4(.70,.74,1., max(q.x, q.y)*.34);
+        vec4 c = vec4(.70,.74,1., max(q.x, q.y)*.34*keep);
         float a = 1. - smoothstep(half_, half_ + fwidth(off)*1.4, abs(off));
         c = mix(c, vec4(.030,.034,.085,.96), a);
         float edge = line(abs(off) - half_*.9, half_*.028); c = mix(c, vec4(.80,.84,1.,.95), edge);
         float dash = line(mid_, half_*.03)*step(.5, fract(w.y/2.4))*step(over, -half_); c = mix(c, vec4(1.,.76,.42,1.), dash);
-        c.a *= exp(-d*d/2600.)*smoothstep(${FAR}., ${FAR - 25}., d);
-        gl_FragColor = vec4(c.rgb, c.a*keep);
+        c.a *= exp(-max(d, 0.)*max(d, 0.)/2600.)*smoothstep(${FAR}., ${FAR - 25}., d)*(rear > 0. ? smoothstep(-rear, 12. - rear, d) : 1.);
+        gl_FragColor = c;
         #include <colorspace_fragment>
       }`,
   }));
-  ground.frustumCulled = false; scene.add(ground);
+  ground.frustumCulled = false; ground.renderOrder = 2; // over the paving in front of the building
+  scene.add(ground);
 
   // ---- reflector posts, for a sense of speed
   const COUNT = 44, GAP = 4.4;
@@ -67,17 +72,16 @@ export function createRoad(canvas: HTMLCanvasElement, still: boolean, house: Hou
 
   scene.add(new HemisphereLight("#e8edff", "#9a90a8", 2.7));
   const sun = new DirectionalLight("#ffe9d6", 1.9); sun.position.set(-3, 5, 6); scene.add(sun);
-  const car = createCar(house.car, () => wake()), { driver } = createBird(house.bird, () => wake()); seat(car, driver); scene.add(car);
+  const car = createCar(house.car, () => wake()), stork = createBird(house.bird, () => wake()), { driver } = stork; seat(car, driver); scene.add(car);
 
   // ---- where the road ends: the very building the flight goes around, its windows lit
   const tower = createTower(house.files, house.sign, house.name, () => wake()), home = tower.root; tower.evening(0); scene.add(home);
-  const first = tower.windows.length - house.covers.length, loader = new TextureLoader();
-  house.covers.forEach((url, i) => loader.load(url, (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 8; tower.pictures(first + i, t, t); wake(); }));
+  const flight = createFlight({ renderer, tower, stork, flats: house.flats, still, onLoad: () => wake() });
 
-  let width = 0, height = 0, depth = 4, size = 0.6, focal = 1, reach = 1, bottom = 1e9, enter = 0, target = scrollY, now = scrollY, pending = false, rolling = false, last = 0;
+  let width = 0, height = 0, depth = 4, size = 0.6, focal = 1, reach = 1, bottom = 1e9, wanted = 0, target = scrollY, now = scrollY, pending = false, rolling = false, last = 0, owed = 0, odd = false;
   const pace = createPace(renderer, 1.25, () => renderer.setSize(width, height, false));
-  const m = new Matrix4(), spot = new Vector3(), eye = new Vector3(), face = new Quaternion(), FOV = MathUtils.radToDeg(2 * Math.atan(0.5 / 0.9));
-  function draw() {
+  const m = new Matrix4(), spot = new Vector3(), eye = new Vector3(), FOV = MathUtils.radToDeg(2 * Math.atan(0.5 / 0.9));
+  function draw(dt = 0) {
     const s = START + now * SPEED, at = s + depth, base = y(at), here = side(at);
     uniforms.s.value = s; uniforms.base.value = base; uniforms.mid.value = SWING * here;
     // The camera stays behind the car, and the picture slides so that the road stands in its margin.
@@ -88,23 +92,19 @@ export function createRoad(canvas: HTMLCanvasElement, still: boolean, house: Hou
     car.rotation.set(Math.atan(slope(y, at)), -yaw * 0.95, MathUtils.clamp(turn, -0.08, 0.08), "YXZ");
     const k = home.scale.x, wall = end + 17 * k; home.position.set(x(wall), y(wall) - base, -(wall - s));
     camera.position.set(SWING * here, EYE, 0); camera.quaternion.identity();
-    // Going in: the car turns into the street and parks. The camera rises until the building stands in the evening,
-    // then comes down next to the car, exactly where the flight will begin.
-    const e = MathUtils.smootherstep(enter, 0, 1), h = hero(width / height), c = kerbside(width / height), night = MathUtils.smoothstep(enter, 0.08, 0.42), up = 2 * e * (1 - e), there = e * e;
-    if (enter) {
-      const roll = MathUtils.smoothstep(enter, 0, 0.8), q = parking(roll, (car.position.z - home.position.z) / k), level = MathUtils.smoothstep(roll, 0, 0.3);
-      spot.set(q.x, 0.02, q.z).multiplyScalar(k).add(home.position); car.position.set(MathUtils.lerp(car.position.x, spot.x, level), MathUtils.lerp(car.position.y, spot.y, level), spot.z);
-      car.rotation.set(car.rotation.x * (1 - level), q.turn, 0, "YXZ"); driver.rotation.y = 0.5 * MathUtils.smoothstep(roll, 0.25, 0.6) * (1 - MathUtils.smoothstep(roll, 0.75, 1));
-      const world = (v: Vector3, o: Vector3) => o.copy(v).multiplyScalar(k).add(home.position), back = camera.position.clone(), ahead = new Vector3(back.x, back.y, home.position.z), H = new Vector3(), C = new Vector3();
-      const mix = (o: Vector3, a: Vector3, b: Vector3, d: Vector3) => o.copy(a).multiplyScalar(1 - up - there).addScaledVector(b, up).addScaledVector(d, there);
-      mix(eye, back, world(h.pos, H).clone(), world(c.pos, C)); camera.position.copy(eye); mix(spot, ahead, world(h.look, H).clone(), world(c.look, C)); face.setFromRotationMatrix(m.lookAt(eye, spot, camera.up)); camera.quaternion.copy(face);
-    }
-    camera.fov = MathUtils.lerp(FOV, 40, e);
-    camera.setViewOffset(width, height, -reach * here * (1 - up - there) + h.shift.x * width * up, height * ((0.5 - HORIZON) * (1 - up - there) + h.shift.y * up), width, height);
+    // The flight only moves the camera and the stork. The evening falls while they leave the car.
+    let e = 0, night = 0; camera.fov = FOV;
+    if (flight.flying) {
+      const v = flight.update(dt); e = v.away; night = MathUtils.smoothstep(flight.at, 0.06, 0.6);
+      const world = (o: Vector3, p: Vector3) => o.copy(p).multiplyScalar(k).add(home.position);
+      eye.copy(camera.position).lerp(world(spot, v.pos), e); camera.position.copy(eye);
+      spot.set(SWING * here, EYE, home.position.z).lerp(world(eye, v.look), e); camera.lookAt(spot);
+      camera.fov = MathUtils.lerp(FOV, 40, e);
+      camera.setViewOffset(width, height, (-reach * here * (1 - e)) + v.shift.x * width * e, height * ((0.5 - HORIZON) * (1 - e) + v.shift.y * e), width, height);
+    } else camera.setViewOffset(width, height, -reach * here, height * (0.5 - HORIZON), width, height);
     tower.evening(night); tower.sky.position.copy(camera.position).sub(home.position).divideScalar(k);
-    for (const [i, w] of tower.windows.entries()) w.uniforms.open.value = i < first ? 0 : MathUtils.clamp((0.95 - enter) * 3 - (i / 11) * 0.8, 0, 1);
-    uniforms.keep.value = posts.material.opacity = lamps.material.opacity = 1 - night; sky.visible = night < 0.5;
-    const from = Math.ceil((s + 1.5) / GAP);
+    uniforms.rear.value = flight.flying ? REAR : 0; uniforms.keep.value = 1 - 0.6 * night; sky.visible = night < 0.5;
+    const from = Math.ceil((s + 1.5 - uniforms.rear.value * 0.8) / GAP);
     for (let i = 0; i < COUNT; i++) {
       const p = (from + (i >> 1)) * GAP, k = Math.sqrt(1 + slope(x, p) ** 2), side = (i % 2 ? 1 : -1) * half * 1.2 * k;
       m.makeScale(...(p > end - half ? [0, 0, 0] : [size * 2, size * 2, size * 2]) as [number, number, number]).setPosition(x(p) + side, y(p) - base, -(p - s));
@@ -115,27 +115,38 @@ export function createRoad(canvas: HTMLCanvasElement, still: boolean, house: Hou
   }
   // Draws only while the car still has somewhere to go.
   function frame(ms: number) {
-    const dt = Math.min(0.05, (ms - last) / 1000 || 0.016); if (rolling) pace.tick(ms - last); rolling = true; last = ms;
-    now = still ? target : MathUtils.damp(now, target, 6, dt);
-    if (Math.abs(now - target) < 0.3) now = target;
-    draw();
-    pending = now !== target;
-    if (!pending) onStop(target >= bottom - 4);
+    const gap = ms - last, dt = MathUtils.clamp(gap / 1000, 0.001, 0.05); // the first gap can be negative
+    if (rolling) pace.tick(gap); rolling = true; last = ms;
+    // Hovering at a window: every other picture is enough.
+    owed += dt; if (flight.flying && flight.calm && (odd = !odd)) return void requestAnimationFrame(frame);
+    const time = Math.min(0.05, owed); owed = 0;
+    // The car waits until the stork is back in its seat, and the stork until the car stands. Long jumps skip that.
+    if (target < bottom - height * 1.5) flight.jump(0);
+    const goal = flight.flying && target < bottom ? bottom : target;
+    now = still ? goal : MathUtils.damp(now, goal, 6, time);
+    if (Math.abs(now - goal) < 0.3) now = goal;
+    const up = now > bottom - 6 ? wanted : 0; still ? flight.jump(up) : flight.go(up);
+    draw(time);
+    pending = now !== target || flight.flying;
+    if (!pending) onStop(target >= bottom - 4 && !wanted);
     if (pending) requestAnimationFrame(frame); else rolling = false;
   }
   const wake = () => { if (!pending) { pending = true; last = performance.now(); requestAnimationFrame(frame); } };
   // Finds the open stretches between the page's sections: the car changes sides as each one passes it.
   function measure() {
-    const top = canvas.ownerDocument.documentElement, gaps: number[] = [];
+    const gaps: number[] = [];
     document.querySelectorAll<HTMLElement>("main > section").forEach((el) => {
       const open = parseFloat(getComputedStyle(el).marginTop);
       if (open > 20) gaps.push(el.getBoundingClientRect().top + scrollY - open / 2);
     });
     const early = width < 700 ? 120 : 240;
     turns.fill(1e5); gaps.slice(0, TURNS).forEach((g, i) => (turns[i] = START + Math.max(g - foot * height, early) * SPEED + depth));
-    bottom = Math.max(1, top.scrollHeight - innerHeight);
-    end = START + bottom * SPEED + depth + size * 1.25 + half * 2.4;
-    uniforms.end.value = end; wake();
+    bottom = Math.max(1, document.querySelector(".street")!.getBoundingClientRect().top + scrollY - innerHeight);
+    end = START + bottom * SPEED + depth + size * 1.25 + half * 1.9;
+    uniforms.end.value = end;
+    // The middle of its lane at the end of the road, in the building's metres.
+    const k = size / CAR, wall = end + 17 * k, stand = START + bottom * SPEED + depth;
+    flight.plan(width / height, spot.set((x(stand) + half * 0.5 - x(wall)) / k, 0, (wall - stand) / k)); wake();
   }
   const HORIZON = 0.24, foot = 0.84;
   function resize() {
@@ -150,20 +161,14 @@ export function createRoad(canvas: HTMLCanvasElement, still: boolean, house: Hou
     car.scale.setScalar(size); home.scale.setScalar(size / CAR); uniforms.half_.value = half;
     measure();
   }
-  resize(); draw();
+  resize(); now = target = Math.min(scrollY, bottom); draw();
   return {
-    drive(top: number) { target = Math.max(0, top); wake(); }, resize, measure,
-    /** Drives up to the building, then calls back with the last picture, for the next page to open with. */
-    enter(done: (last: string) => void) {
-      const since = performance.now();
-      const step = (ms: number) => {
-        enter = MathUtils.clamp((ms - since) / 5200, 0, 1); draw();
-        if (enter < 1) return void requestAnimationFrame(step);
-        const small = document.createElement("canvas"), f = Math.min(1, 1100 / width); small.width = width * f; small.height = height * f;
-        small.getContext("2d")!.drawImage(canvas, 0, 0, small.width, small.height); done(small.toDataURL("image/jpeg", 0.82));
-      };
-      requestAnimationFrame(step);
-    },
-    leave() { enter = 0; wake(); },
+    /** `top` is how far the page is scrolled, `u` how far the flight is. */
+    drive(top: number, u: number) { target = MathUtils.clamp(top, 0, bottom); wanted = u; wake(); },
+    /** Starts right there, for links to the building. */
+    land(u: number) { now = target = bottom; wanted = u; flight.jump(u); wake(); },
+    get end() { return bottom; }, last: flight.last, resize, measure,
+    point: flight.point, knock(x: number, y: number) { flight.knock(x, y, camera); },
+    info: () => ({ ...flight.info(), calls: renderer.info.render.calls, ratio: pace.ratio, now, bottom }),
   };
 }
