@@ -1,0 +1,14 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { at, site } from "../lib/portfolio";
+import { labels as t } from "../lib/labels";
+---
+
+<Layout title={`${t.notFound} – ${site.name}`} description={t.notFound} path="/404" index={false}>
+  <main>
+    <section class="intro">
+      <h1>{t.notFound}</h1>
+      <p><a href={at("/")}>{t.home}</a></p>
+    </section>
+  </main>
+</Layout>

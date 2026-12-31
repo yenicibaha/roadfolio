@@ -1,0 +1,123 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import CopyEmail from "./CopyEmail.astro";
+import Road from "./Road.astro";
+import { at, projects, site } from "../lib/portfolio";
+import { labels as t } from "../lib/labels";
+
+const github = site.github && `https://github.com/${site.github}`;
+---
+
+<Layout title={`${site.name} – ${site.role}`} description={site.intro} path="/">
+  <Road />
+  <header class="top">
+    <nav>
+      <a href="#projects">{t.projects}</a>
+      {site.jobs.length > 0 && <a href="#experience">{t.experience}</a>}
+      <a href="#contact">{t.contact}</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>{site.name}</h1>
+      <p class="role">{site.role}</p>
+      <p class="lead">{site.intro}</p>
+      {site.status && <p><strong>{site.status}</strong></p>}
+      <p class="links">
+        <a href={at("/building/")}>{t.tour}</a>
+        {site.cv && <a href={at(site.cv)}>{t.cv}</a>}
+        {github && <a href={github}>GitHub</a>}
+      </p>
+    </section>
+
+    <section id="projects">
+      <h2>{t.projects}</h2>
+      <div class="posters">
+        {projects.map((p, i) => (
+          <article>
+            <a class="poster" href={p.live ?? p.code} tabindex="-1">
+              {p.picture
+                ? <Image src={p.picture} alt={p.name} widths={[480, 720, 960]} sizes="(max-width: 700px) 92vw, 450px" loading={i < 2 ? "eager" : "lazy"} />
+                : <img src={p.cover} alt="" width="2048" height="1000" loading={i < 2 ? "eager" : "lazy"} />}
+            </a>
+            <div class="body">
+              <h3>{p.name}</h3>
+              <p>{p.text}</p>
+              <p class="muted">{p.tech}</p>
+              <p class="links">
+                {p.live && <a href={p.live} aria-label={`${p.name}: ${p.liveLabel ?? t.live}`}>{p.liveLabel ?? t.live}</a>}
+                {p.code && <a href={p.code} aria-label={`${p.name}: ${t.code}`}>{t.code}</a>}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {site.repos.length > 0 && (
+      <section id="github">
+        <h2>{t.more}</h2>
+        <ul class="repos">
+          {site.repos.map((r) => (
+            <li>
+              <h3><a href={r.url}>{r.name}</a></h3>
+              <p>{r.text}</p>
+              <p class="muted">{[r.year, r.tech].filter(Boolean).join(" · ")}</p>
+            </li>
+          ))}
+        </ul>
+        {github && <p class="cell"><a href={`${github}?tab=repositories`}>{t.allRepos}</a></p>}
+      </section>
+    )}
+
+    {site.jobs.length > 0 && (
+      <section id="experience">
+        <h2>{t.experience}</h2>
+        {site.jobs.map((j) => (
+          <article class="row">
+            <p class="muted">{j.from} – {j.to ?? t.present}</p>
+            <div>
+              <h3>{j.role}, {j.url ? <a href={j.url}>{j.company}</a> : j.company}</h3>
+              <p>{j.text}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+    )}
+
+    {site.education.length > 0 && (
+      <section>
+        <h2>{t.education}</h2>
+        {site.education.map((s) => (
+          <div class="row"><p class="muted">{s.dates}</p><div><h3>{s.school}</h3><p>{s.text}</p></div></div>
+        ))}
+      </section>
+    )}
+
+    {site.skills.length > 0 && (
+      <section>
+        <h2>{t.skills}</h2>
+        <dl>{site.skills.map(([k, v]) => <div class="row"><dt class="muted">{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+    )}
+
+    {site.about && (
+      <section>
+        <h2>{t.about}</h2>
+        <p class="cell">{site.about}</p>
+      </section>
+    )}
+
+    <section id="contact">
+      <h2>{t.contact}</h2>
+      <ul class="contact">
+        {site.email && <li><CopyEmail /></li>}
+        {github && <li><a href={github}>GitHub</a></li>}
+        {site.links.map((l) => <li><a href={at(l.url)}>{l.label}</a></li>)}
+      </ul>
+      <p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>
+    </section>
+  </main>
+</Layout>

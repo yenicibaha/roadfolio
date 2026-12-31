@@ -1,0 +1,25 @@
+{
+  "name": "roadfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A 3D developer portfolio: scroll to drive, park at a building where every window is one of your projects",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "import": "node scripts/import.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/chakra-petch": "^6.0.1",
+    "@fontsource/inter": "^5.3.2",
+    "astro": "^7.5.2",
+    "three": "^0.188.0",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,46 @@
+---
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-ext-400.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-ext-600.css";
+import "../styles/global.css";
+import { at, projects, site } from "../lib/portfolio";
+
+interface Props { title: string; description: string; path: string; index?: boolean }
+const { title, description, path, index = true } = Astro.props;
+const abs = (p: string) => new URL(at(p), Astro.site).toString();
+// Tells search engines whose site this is.
+const schema = {
+  "@context": "https://schema.org", "@type": "ProfilePage", url: abs(path), name: title,
+  mainEntity: {
+    "@type": "Person", name: site.name, jobTitle: site.role, description: site.intro, url: abs("/"),
+    sameAs: [site.github && `https://github.com/${site.github}`, ...site.links.map((l) => l.url)].filter((u) => u && /^https?:/.test(u)),
+    subjectOf: projects.map((p) => ({ "@type": "CreativeWork", name: p.name, url: p.live ?? p.code })),
+  },
+};
+---
+
+<!doctype html>
+<html lang={site.language} data-theme={site.theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="icon" type="image/svg+xml" href={at("/favicon.svg")} />
+    {index ? <link rel="canonical" href={abs(path)} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:image" content={abs("/og.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#000000" />
+    {index && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
+  </head>
+  <body><slot /></body>
+</html>

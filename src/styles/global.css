@@ -1,0 +1,113 @@
+/* One ruled sheet: every section, row and card sits in a cell drawn with 1px lines. */
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --text: #ededed;
+  --muted: #a3a3a3;
+  --line: rgb(190 200 255 / 0.17);
+  --sheet: rgb(5 7 20 / 0.76);
+  --gap: 150px;
+  --pad: 24px;
+  --accent: #ffd9a0;
+  --accent-light: #ffe8c4;
+  --glow-a: rgb(120 60 200 / 0.4);
+  --glow-b: rgb(30 90 190 / 0.38);
+  --sky: linear-gradient(#04050f, #0b0d2a 45%, #0a0718);
+}
+/* Themes, picked with "theme" in portfolio.json. Add your own the same way. */
+[data-theme="sunset"] { --accent: #ffb48a; --accent-light: #ffd0b5; --glow-a: rgb(230 80 60 / 0.42); --glow-b: rgb(170 50 140 / 0.4); --sky: linear-gradient(#12060f, #2a0f24 45%, #170812); }
+[data-theme="forest"] { --accent: #b9f0a8; --accent-light: #d6f8cb; --glow-a: rgb(30 150 110 / 0.36); --glow-b: rgb(20 100 130 / 0.38); --sky: linear-gradient(#030c0b, #08211d 45%, #06120f); }
+[data-theme="mono"] { --accent: #f2f2f2; --accent-light: #fff; --glow-a: rgb(130 130 140 / 0.2); --glow-b: rgb(90 90 100 / 0.2); --sky: linear-gradient(#060607, #131316 45%, #0a0a0b); }
+
+* { box-sizing: border-box; margin: 0; }
+html {
+  scroll-behavior: smooth; scroll-padding-top: 16px;
+  background:
+    radial-gradient(60% 45% at 78% 12%, var(--glow-a), transparent),
+    radial-gradient(55% 40% at 12% 22%, var(--glow-b), transparent),
+    var(--sky) fixed;
+}
+body { color: var(--text); font: 400 17px/1.6 "Inter", system-ui, sans-serif; padding: 32px 24px 130px; }
+main, .top { max-width: 960px; margin: 0 auto; }
+.top, section { background: var(--sheet); border: 1px solid var(--line); }
+/* Boxes with an open stretch between them: the road behind shows there. */
+section { border-top: 0; }
+#projects, #github, #experience, #contact { margin-top: var(--gap); border-top: 1px solid var(--line); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.top { display: flex; justify-content: space-between; }
+.top nav, .top div { display: flex; }
+.top a { display: flex; align-items: center; height: 56px; padding: 0 var(--pad); text-decoration: none; border-right: 1px solid var(--line); }
+.top div a { border-right: 0; border-left: 1px solid var(--line); }
+.top a:hover { background: var(--text); color: var(--bg); }
+.top a:focus-visible { outline-offset: -4px; }
+
+.cell { padding: 20px var(--pad); }
+h1, h2, h3, strong { font-weight: 600; }
+h1 { font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px; }
+h2 { font-size: 24px; line-height: 1.3; padding: 28px var(--pad) 16px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 18px; line-height: 1.4; }
+.muted { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+
+.intro { background: rgb(5 7 20 / 0.7); padding-bottom: 40px; text-align: center; }
+.intro > p { padding: 0 var(--pad); }
+.intro h1 { font-size: clamp(52px, 11vw, 104px); line-height: 1; letter-spacing: -0.045em; padding: 72px 0 64px; margin: 0; }
+.role { font-size: 18px; color: var(--muted); margin-bottom: 14px; }
+.lead { font-size: 21px; line-height: 1.5; max-width: 768px; margin: 0 auto 14px; text-wrap: balance; }
+.intro .links { justify-content: center; margin-top: 24px; }
+
+/* Ruled grids. The negative margins hide the last column and row lines under the sheet's own. */
+.posters, .repos, .contact { display: grid; list-style: none; padding: 0; overflow: hidden; }
+.posters { grid-template-columns: 1fr 1fr; }
+.repos { grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
+.contact { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border-top: 1px solid var(--line); }
+.posters > *, .repos > *, .contact > * { border: solid var(--line); border-width: 0 1px 1px 0; margin: 0 -1px -1px 0; }
+
+.posters article { display: flex; flex-direction: column; }
+.poster { display: block; border-bottom: 1px solid var(--line); }
+.poster img { display: block; width: 100%; height: auto; aspect-ratio: 2048 / 1000; object-fit: cover; }
+.body { display: flex; flex-direction: column; flex: 1; padding: 20px var(--pad); }
+.body h3 { margin-bottom: 4px; }
+.body .muted { margin-top: 6px; font-size: 15px; }
+.body .links { margin-top: auto; padding-top: 12px; }
+.body .links .muted { margin: 0; }
+.repos li { padding: 20px var(--pad); }
+.repos > :last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+.repos > :last-child:nth-child(3n + 2) { grid-column: span 2; }
+.repos .muted { margin-top: 6px; font-size: 15px; }
+.contact a, .contact .copy { display: block; width: 100%; padding: 20px var(--pad); text-align: center; }
+.contact a:hover, .contact .copy:hover { background: var(--text); color: var(--bg); }
+
+.row { display: grid; grid-template-columns: 192px 1fr; }
+.row + .row { border-top: 1px solid var(--line); }
+.row > * { padding: 18px var(--pad); }
+.row > :first-child { border-right: 1px solid var(--line); font-size: 15px; line-height: 27px; }
+.row > p:first-child { white-space: nowrap; }
+
+@media (min-width: 701px) {
+  /* An odd last project fills the whole row. */
+  .posters article:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
+  .posters article:last-child:nth-child(odd) > * { flex: 0 0 50%; }
+  .posters article:last-child:nth-child(odd) .poster { border: 0; border-right: 1px solid var(--line); }
+}
+@media (max-width: 700px) {
+  :root { --pad: 16px; --gap: 230px; }
+  body { padding: 16px 16px 345px; font-size: 16px; }
+  .top a { height: 48px; padding: 0 12px; }
+  .lead { font-size: 19px; }
+  .intro h1 { padding: 56px 0 44px; }
+  .intro .links { display: grid; grid-template-columns: auto auto; }
+  .posters { grid-template-columns: 1fr; }
+  .repos { grid-template-columns: 1fr 1fr; }
+  .contact a, .contact .copy { padding-inline: 8px; }
+  .row { grid-template-columns: 1fr; }
+  .row > :first-child { border-right: 0; padding-bottom: 0; }
+  .row > :last-child { padding-top: 2px; }
+}
+@media (max-width: 370px) { .top a { padding: 0 6px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.credit { padding: 4px 10px; font-size: 9px; color: rgb(214 219 240 / 0.62); }
+.credit a { color: inherit; text-decoration: none; }
