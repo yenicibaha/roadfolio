@@ -1,5 +1,4 @@
 ---
-import type { ImageMetadata } from "astro";
 import "@fontsource/chakra-petch/latin-500.css";
 import "@fontsource/chakra-petch/latin-ext-500.css";
 import "@fontsource/chakra-petch/latin-700.css";
@@ -8,19 +7,16 @@ import CopyEmail from "./CopyEmail.astro";
 import Layout from "../layouts/Layout.astro";
 import { at, building, count, flats, sign, site } from "../lib/portfolio";
 import { labels as t } from "../lib/labels";
-import { towerFiles } from "../lib/tower";
+import { birdFiles, towerFiles } from "../lib/tower";
 import beetle from "../assets/models/beetle.glb?url";
 import beetleSkin from "../assets/models/beetle.webp";
-import stork from "../assets/models/stork.glb?url";
 
 const all = flats.toReversed();
 /** Put one track in assets/music and the button appears. */
 const music = site.music && Object.values(import.meta.glob<string>("../assets/music/*.{m4a,mp3}", { eager: true, query: "?url", import: "default" }))[0];
 const headline = [`${count},`, "one building"];
-const skins: Record<string, string> = {};
-for (const [path, file] of Object.entries(import.meta.glob<{ default: ImageMetadata }>("../assets/models/stork*.webp", { eager: true }))) skins[path.at(-6)!] = file.default.src;
 const city = {
-  files: towerFiles, name: building.toUpperCase(), sign, bird: { model: stork, skins }, car: { model: beetle, skin: beetleSkin.src, plate: site.plate },
+  files: towerFiles, name: building.toUpperCase(), sign, bird: birdFiles, car: { model: beetle, skin: beetleSkin.src, plate: site.plate },
   flats: flats.map((f) => ({ key: f.key, cover: f.cover, inside: f.inside })),
 };
 const link = (f: (typeof flats)[number]) => f.live ?? f.code;
@@ -96,12 +92,12 @@ const link = (f: (typeof flats)[number]) => f.live ?? f.code;
     const town = city, root = document.documentElement;
     root.classList.add("fly");
     if (import.meta.env.DEV || location.hostname === "localhost") Object.assign(window, { town });
-    let step = 1, now = -2;
+    let step = 1, now = -2, arriving = root.classList.contains("arriving");
     const where = () => scrollY / step;
     const update = () => {
-      const u = where(), near = Math.round(u), k = Math.abs(u - near) < 0.34 ? near : -1;
+      const u = where(), near = Math.round(u), k = Math.abs(u - near) < 0.34 && (near !== 1 || u > 0.9) ? near : -1;
       still ? town.jump(near) : town.fly(u);
-      root.classList.toggle("away", u > 0.3);
+      root.classList.toggle("away", u > 0.3); if (!arriving && (u < 0.3 || u > 0.9)) root.classList.remove("arriving");
       if (k === now) return;
       now = k;
       items.forEach((li, i) => li.classList.toggle("on", i + 1 === k));
@@ -118,7 +114,7 @@ const link = (f: (typeof flats)[number]) => f.live ?? f.code;
       if (!(m.target as Element).closest("a, button, .card")) town.knock(m.clientX, m.clientY);
     });
     // Play: glides from one lit window to the next and rests at each, until the visitor takes over.
-    const last = items.length + 1, FLY = 2600, REST = 6200;
+    const last = items.length + 1, FLY = 2600, REST = 6200, TAKEOFF = 8000; // the first leg shows the stork leaving its car
     let trip = 0;
     const stop = () => { cancelAnimationFrame(trip); trip = 0; root.classList.remove("playing"); };
     const play = () => {
@@ -126,7 +122,7 @@ const link = (f: (typeof flats)[number]) => f.live ?? f.code;
       root.classList.add("playing");
       if (from === 0) scrollTo({ top: 0, behavior: "instant" });
       const next = (ms: number) => {
-        const t = Math.max(0, ms - since), span = Math.max(500, FLY * (to - from));
+        const t = Math.max(0, ms - since), span = Math.max(500, (from < 1 ? TAKEOFF : FLY) * (to - from));
         scrollTo({ top: (from + (to - from) * Math.min(1, t / span)) * step, behavior: "instant" });
         if (t > span && to >= last) return stop();
         if (t > span + REST) { from = to; to++; since = ms; }
@@ -137,10 +133,10 @@ const link = (f: (typeof flats)[number]) => f.live ?? f.code;
     document.querySelectorAll(".play").forEach((b) => b.addEventListener("click", () => { if (trip) stop(); else { play(); music?.begin(); } }));
     for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, (e) => { if (trip && !(e.target as Element).closest?.(".play")) stop(); }, { passive: true });
     document.querySelector(".dock")!.addEventListener("click", stop);
-    // Coming in by car from the portfolio: the flight starts by itself.
+    // Coming in by car from the portfolio: the page opens next to the parked car and the flight starts by itself.
     if (location.hash === "#fly") {
       history.replaceState(null, "", location.pathname);
-      if (!still) { const wait = setInterval(() => { if (canvas.classList.contains("ready")) { clearInterval(wait); setTimeout(() => { if (scrollY < 40 && !trip) { play(); music?.begin(); } }, 1100); } }, 100); }
+      if (!still && arriving) { const at = step * 0.48; history.scrollRestoration = "manual"; scrollTo({ top: at, behavior: "instant" }); town.jump(0.48); arriving = false; const wait = setInterval(() => { if (canvas.classList.contains("ready")) { clearInterval(wait); setTimeout(() => { if (Math.abs(scrollY - at) < 40 && !trip) { play(); music?.begin(); } }, 900); } }, 100); }
     }
     document.addEventListener("visibilitychange", () => town.pause(document.hidden));
   }
@@ -155,8 +151,8 @@ const link = (f: (typeof flats)[number]) => f.live ?? f.code;
   .city { position: fixed; inset: 0; z-index: -1; display: none; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.8s; }
   .city.ready { opacity: 1; }
   .arrival { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100lvh; object-fit: cover; }
-  :global(.arriving) .start { animation: rise 0.9s 0.25s both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  .start { transition: opacity 0.4s, visibility 0.4s; }
+  :global(.fly.away) .start, :global(.arriving) .start { opacity: 0; visibility: hidden; }
   :global(.fly) .city { display: block; }
   .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; }
   .bar a, .music { padding: 14px 18px; text-decoration: none; text-shadow: 0 1px 6px #000; }

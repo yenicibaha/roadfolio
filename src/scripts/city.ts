@@ -1,14 +1,14 @@
 import {
-  AnimationMixer, DirectionalLight, DoubleSide, Group, HemisphereLight, MathUtils, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Texture,
+  DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Texture,
 } from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { createBird, seat, type BirdFiles } from "./bird";
 import { createCar, type CarFiles } from "./car";
 import { createPace } from "./pace";
-import { PARKED, VIEW, aimAt, box, createTower, hero, type TowerFiles } from "./tower";
+import { CAR, PARKED, VIEW, aimAt, box, createTower, hero, kerbside, type TowerFiles } from "./tower";
 
 interface Options {
   canvas: HTMLCanvasElement; files: TowerFiles; flats: { key: string; cover: string; inside: string }[];
-  bird: { model: string; skins: Record<string, string> }; car: CarFiles; name: string; sign: [string, string]; still: boolean; onReady: () => void;
+  bird: BirdFiles; car: CarFiles; name: string; sign: [string, string]; still: boolean; onReady: () => void;
 }
 interface Stop { pos: Vector3; look: Vector3; perch: Vector3; shift: Vector2; size: number }
 const { lerp, clamp, damp, smootherstep } = MathUtils;
@@ -22,7 +22,7 @@ export function createCity({ canvas, files, flats, bird: model, car: carFiles, n
 
   scene.add(new HemisphereLight("#e8edff", "#cfc4c4", 2.7));
   const sun = new DirectionalLight("#ffe9d6", 1.6); sun.position.set(-3, 5, 6); scene.add(sun);
-  const car = createCar(carFiles, () => {}); car.scale.setScalar(1.7); car.position.set(PARKED.x, 0.02, PARKED.z); car.rotation.y = PARKED.turn; scene.add(car);
+  const car = createCar(carFiles, () => {}); car.scale.setScalar(CAR); car.position.set(PARKED.x, 0.02, PARKED.z); car.rotation.y = PARKED.turn; scene.add(car);
 
   // ---- sharp pictures arrive just before their window does
   const asked = new Set<number>();
@@ -34,25 +34,14 @@ export function createCity({ canvas, files, flats, bird: model, car: carFiles, n
   }
 
   // ---- the stork
-  const bird = new Group(); scene.add(bird); bird.rotation.order = "YXZ";
-  let mixer: AnimationMixer | undefined;
-  new GLTFLoader().load(model.model, ({ scene: stork, animations }) => {
-    stork.traverse((o) => {
-      const m = o as Mesh; if (!m.isMesh) return;
-      if (/pCube1/.test(m.name) || /pCube1/.test(m.parent?.name ?? "")) m.visible = false; // the bundle in its beak
-      const skin = loader.load(model.skins[(m.material as Material).name.at(-1)!]); skin.flipY = false; skin.colorSpace = SRGBColorSpace;
-      m.material = new MeshLambertMaterial({ map: skin, side: DoubleSide }); m.frustumCulled = false;
-    });
-    // The model looks along -z, off centre; here birds look along +z.
-    const turned = new Group(); stork.position.set(1.26, 0.2, 0); turned.add(stork); turned.rotation.y = Math.PI; turned.scale.setScalar(0.42); bird.add(turned);
-    if (animations[0]) { mixer = new AnimationMixer(stork); mixer.clipAction(animations[0]).play(); mixer.update(0.3); }
-  });
+  const stork = createBird(model), bird = stork.flying; bird.rotation.order = "YXZ"; scene.add(bird); seat(car, stork.driver);
 
   // ---- flight plan: the forecourt, the lit windows from the smallest up to the largest, then the whole building
-  let width = 0, height = 0, stops: Stop[] = [];
+  let width = 0, height = 0, stops: Stop[] = [], kerb: Stop;
+  const DOOR = new Vector3(PARKED.x - 0.35, 1.45, PARKED.z + 1.1), OUT = new Vector3(PARKED.x - 0.6, 3.5, PARKED.z + 3.2); // the driver's window, and the air next to it
   function plan() {
     const aspect = width / height, wide = aspect > 1.05, h = hero(aspect);
-    stops = [{ ...h, perch: new Vector3(wide ? 3 : -2, wide ? 8 : 9, 16), size: 2.6 }];
+    stops = [{ ...h, perch: DOOR.clone(), size: 0.62 }]; kerb = { ...kerbside(aspect), perch: DOOR.clone(), size: 0.62 };
     homes.forEach((b, i) => {
       // Large windows also look larger: they fill more of the picture.
       const part = MathUtils.mapLinear(b.w, 8.6, 17.6, 0, 1), s = i % 2 ? 1 : -1;
@@ -86,21 +75,26 @@ export function createCity({ canvas, files, flats, bird: model, car: carFiles, n
     cam = damp(cam, target, 3.4, dt); wing = damp(wing, target, 4.6, dt);
 
     // Stork: leaves early, arrives early, then hovers at the corner of the window.
-    const g = between(wing, 0.08, 0.78), arc = Math.sin(Math.PI * g.e), big = lerp(g.a.size, g.b.size, g.e);
-    where.lerpVectors(g.a.perch, g.b.perch, g.e); where.z += arc * 6;
-    flight = damp(flight, arc > 0.05 ? 1 : 0, 5, dt);
+    // First it sits at the wheel; between the forecourt and the first window it climbs out and takes off.
+    const g = between(wing, wing < 1 ? 0.66 : 0.08, wing < 1 ? 0.98 : 0.78), leave = wing < 1 ? smootherstep(wing, 0.48, 0.68) : 1, inside = wing < 0.485, arc = Math.sin(Math.PI * g.e);
+    let big = lerp(g.a.size, g.b.size, g.e); where.lerpVectors(g.a.perch, g.b.perch, g.e); where.z += arc * 6;
+    if (wing < 1) { step.lerpVectors(DOOR, OUT, leave); where.lerpVectors(step, g.b.perch, g.e); where.z += arc * 6; big = lerp(lerp(0.62, 1, leave), g.b.size, g.e); }
+    stork.driver.visible = inside; bird.visible = !inside; stork.pose(1 - smootherstep(wing, 0.55, 0.7));
+    stork.driver.rotation.y = still ? 0.4 : 0.55 + 0.45 * Math.sin(clock * 0.8); // looks around
+    flight = damp(flight, arc > 0.05 || (leave > 0.02 && leave < 1) ? 1 : 0, 5, dt);
     speed.lerp(step.copy(where).sub(before).divideScalar(dt * big), 0.2); before.copy(where);
     bird.position.copy(where); bird.scale.setScalar(big); if (!still) bird.position.y += Math.sin(clock * 2.1) * 0.05 * big;
     aim.copy(speed).setZ(speed.z + 0.4);
-    const rest = g.e > 0.5 ? g.b : g.a, yaw = flight > 0.3 ? Math.atan2(aim.x, aim.z) : rest.perch.x < rest.look.x ? 0.95 : -0.95;
+    const rest = g.e > 0.5 ? g.b : g.a, yaw = g.e <= 0 && wing < 1 ? lerp(-Math.PI / 2, -0.5, leave) : flight > 0.3 ? Math.atan2(aim.x, aim.z) : rest.perch.x < rest.look.x ? 0.95 : -0.95;
     const turn = Math.atan2(Math.sin(yaw - bird.rotation.y), Math.cos(yaw - bird.rotation.y));
-    bird.rotation.y += turn * Math.min(1, dt * 6);
+    bird.rotation.y += inside ? turn : turn * Math.min(1, dt * 6);
     bird.rotation.x = damp(bird.rotation.x, -clamp(speed.y * 0.09, -0.6, 0.75) * flight - 0.5 * (1 - flight), 5, dt);
     bird.rotation.z = damp(bird.rotation.z, clamp(turn, -0.5, 0.5) * flight, 5, dt);
-    if (!still) mixer?.update(dt * lerp(1.1, 1.5, flight));
+    if (!still) stork.flap(dt * lerp(1.1, leave < 1 ? 2.1 : 1.5, flight));
 
-    // Camera: holds still at a window, swings out in between so that the whole façade passes by.
-    const c = between(cam, 0.14, 0.9), hop = c.a.look.distanceTo(c.b.look), swing = Math.sin(Math.PI * c.e) * (cam > 1 && cam < last - 1 ? 6 + hop * 0.6 : 0);
+    // Camera: comes down to the parked car, then holds still at every window and swings out in between so that the façade passes by.
+    const early = cam < 0.5, c = cam < 1 ? { a: early ? stops[0] : kerb, b: early ? kerb : stops[1], e: early ? smootherstep(cam, 0.04, 0.44) : smootherstep(cam, 0.62, 0.98) } : between(cam, 0.14, 0.9);
+    const hop = c.a.look.distanceTo(c.b.look), swing = Math.sin(Math.PI * c.e) * (cam > 1 && cam < last - 1 ? 6 + hop * 0.6 : 0);
     mouse.sx = damp(mouse.sx, mouse.x, 3, dt); mouse.sy = damp(mouse.sy, mouse.y, 3, dt);
     eye.lerpVectors(c.a.pos, c.b.pos, c.e); look.lerpVectors(c.a.look, c.b.look, c.e); shift.lerpVectors(c.a.shift, c.b.shift, c.e);
     const reach = eye.distanceTo(look) * 0.05;
@@ -133,7 +127,7 @@ export function createCity({ canvas, files, flats, bird: model, car: carFiles, n
       const hit = ray.intersectObjects(tower.windows.map((w) => w.glass), false)[0];
       const h = hit && glass[(hit.object.userData.home as number) - first]; if (h) h.flipped = !h.flipped;
     },
-    start() { resize(); before.copy(stops[0].perch); requestAnimationFrame(frame); },
+    start() { resize(); before.copy(DOOR); requestAnimationFrame(frame); },
     pause(off: boolean) { if (running === !off) return; running = !off; if (running) requestAnimationFrame(frame); },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio: pace.ratio, u: cam, open: glass.map((h) => +h.open.toFixed(2)) }),
   };

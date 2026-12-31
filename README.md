@@ -1,10 +1,10 @@
 <h1 align="center">roadfolio</h1>
 
-<p align="center"><b>A developer portfolio you drive through.</b><br>Scroll to steer a Beetle down the road. Park at the end, and a stork flies you up a building where every window is one of your projects.</p>
+<p align="center"><b>A developer portfolio you drive through.</b><br>Scroll, and a stork drives a Beetle down the road. It parks at the end, climbs out of the window and flies you up a building where every window is one of your projects.</p>
 
 <p align="center"><a href="https://yenicibaha.github.io/roadfolio/"><b>Live demo</b></a> · <a href="https://github.com/new?template_name=roadfolio&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
-![Scrolling drives a car to a building, then a stork flies past its windows](docs/demo.gif)
+![A stork drives a car to a building, parks, climbs out and flies past its windows](docs/demo.gif)
 
 You edit one JSON file. No 3D knowledge needed.
 

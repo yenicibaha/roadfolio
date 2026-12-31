@@ -3,11 +3,11 @@
 // ends at the building. A car that waits there for three seconds goes in.
 import { at, building, flats, sign, site } from "../lib/portfolio";
 import { labels as t } from "../lib/labels";
-import { towerFiles } from "../lib/tower";
+import { birdFiles, towerFiles } from "../lib/tower";
 import model from "../assets/models/beetle.glb?url";
 import skin from "../assets/models/beetle.webp";
 
-const house = { name: building.toUpperCase(), sign, covers: flats.map((f) => f.cover), files: towerFiles, car: { model, skin: skin.src, plate: site.plate } };
+const house = { name: building.toUpperCase(), sign, covers: flats.map((f) => f.cover), files: towerFiles, bird: birdFiles, car: { model, skin: skin.src, plate: site.plate } };
 ---
 
 <canvas class="road" aria-hidden="true" data-house={JSON.stringify(house)}></canvas>
@@ -27,7 +27,7 @@ const house = { name: building.toUpperCase(), sign, covers: flats.map((f) => f.c
     if (going) return;
     stop(); going = true; bar.classList.remove("on"); root.classList.add("entering");
     if (road && !still) {
-      const leave = () => (location.href = door.href), late = setTimeout(leave, 5500);
+      const leave = () => (location.href = door.href), late = setTimeout(leave, 7500);
       road.enter((last) => { clearTimeout(late); try { sessionStorage.setItem("arrival", last); } catch {} leave(); });
     } else location.href = door.href;
   };
