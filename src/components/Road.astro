@@ -12,6 +12,7 @@ const { site } = open(Astro.url);
 
 <script>
   import { createEngine } from "../scripts/engine";
+  import { createPedal } from "../scripts/pedal";
   const canvas = document.querySelector<HTMLCanvasElement>(".road")!, root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cards = [...document.querySelectorAll<HTMLElement>(".stage li")]; let shown = -2, engine: ReturnType<typeof createEngine> | undefined; const key = document.querySelector<HTMLButtonElement>(".engine");
   const around = (p: number) => { const k = p < 0 ? -1 : Math.floor(p * cards.length); if (k === shown) return; shown = k; cards.forEach((c, i) => c.classList.toggle("on", i === k)); };
@@ -20,7 +21,7 @@ const { site } = open(Astro.url);
       const { createRoad } = await import("../scripts/road");
       root.classList.add("drive"); // the open stretches get their room before anything is measured
       const road = await createRoad(canvas, still, JSON.parse(canvas.dataset.car!), around, (v, dt, near) => engine?.drive(v, dt, near)); let wide = innerWidth;
-      addEventListener("scroll", () => road.drive(scrollY), { passive: true });
+      addEventListener("scroll", () => road.drive(scrollY), { passive: true }); if (!still) createPedal({ top: () => 1500 });
       addEventListener("resize", () => { if (innerWidth !== wide || matchMedia("(hover: hover)").matches) { wide = innerWidth; road.resize(); } });
       new ResizeObserver(() => road.measure()).observe(document.querySelector("main")!);
       canvas.classList.add("ready"); if (key) engine = createEngine(key); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();

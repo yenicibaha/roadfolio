@@ -1,7 +1,7 @@
 // The engine, made from scratch without a recording: an air-cooled flat four that purrs at 850 turns a minute while the car
-// stands and revs up through four gears as it gets faster. Browsers allow sound after the first tap or key press, so it
+// stands and revs in proportion to its speed. Browsers allow sound after the first tap or key press, so it
 // waits for one; the button in the header switches it off for good.
-const KEY = "roadfolio-engine", RATE = 44100, FIRE = 50, IDLE = 850, TOP = 5400, GEARS = [9, 18, 29, 43]; // the speed at which each gear is full
+const KEY = "roadfolio-engine", RATE = 44100, FIRE = 50, IDLE = 850, TOP = 5400, FULL = 30; // the speed at which it turns fastest
 
 /** Sixteen turns of the crank, two cylinders firing each turn. Every cylinder is a little different, as in a real one. */
 export function strokes(ctx: BaseAudioContext) {
@@ -20,12 +20,8 @@ export function strokes(ctx: BaseAudioContext) {
   let mean = 0, top = 0; for (const v of out) mean += v / length; for (let i = 0; i < length; i++) { out[i] -= mean; top = Math.max(top, Math.abs(out[i])); } for (let i = 0; i < length; i++) out[i] /= top;
   return buffer;
 }
-/** Turns a minute for a speed, and the gear it is driven in. A gear is kept a little longer on the way down. */
-export function revs(v: number, gear: number) {
-  while (gear < GEARS.length - 1 && v > GEARS[gear]) gear++;
-  while (gear > 0 && v < GEARS[gear - 1] * 0.72) gear--;
-  return { gear, turns: Math.max(IDLE, Math.min(TOP + 200, IDLE * (gear ? 0.9 : 1) + (TOP - IDLE) * Math.min(1.04, v / GEARS[gear]))) };
-}
+/** Turns a minute for a speed, in direct proportion: faster is always higher, slower is always lower. */
+export const revs = (v: number) => IDLE + (TOP - IDLE) * Math.min(1, v / FULL);
 /** The pipes, the tin and the body, whose tones stay the same while the engine turns faster. */
 export function exhaust(ctx: BaseAudioContext, to: AudioNode) {
   const into = ctx.createGain(), cover = ctx.createBiquadFilter(), low = ctx.createBiquadFilter(); let last: AudioNode = into;
@@ -35,7 +31,7 @@ export function exhaust(ctx: BaseAudioContext, to: AudioNode) {
 }
 
 export function createEngine(button: HTMLButtonElement) {
-  let heard = 0, close = 1, ctx: AudioContext | undefined, gain: GainNode, source: AudioBufferSourceNode, pipe: ReturnType<typeof exhaust>, fan: OscillatorNode, whir: GainNode, pace = 0, gear = 0, shifted = -9, on = true;
+  let heard = 0, close = 1, ctx: AudioContext | undefined, gain: GainNode, source: AudioBufferSourceNode, pipe: ReturnType<typeof exhaust>, fan: OscillatorNode, whir: GainNode, pace = 0, on = true;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
   const show = () => { const live = on && ctx?.state === "running"; button.setAttribute("aria-pressed", String(live)); button.title = live ? button.dataset.on! : button.dataset.off!; };
   const HANDS = ["pointerup", "touchend", "keydown", "click"];
@@ -67,12 +63,12 @@ export function createEngine(button: HTMLButtonElement) {
     /** Metres a second; `near` fades the sound as the car drives away. A standing car idles. */
     drive(speed: number, dt: number, near = 1) {
       if (!ctx || ctx.state !== "running") return; const now = ctx.currentTime; const at = performance.now(); dt = Math.min(0.2, heard ? (at - heard) / 1000 : dt); heard = at; close = near;
-      const want = Math.min(120, Math.abs(speed)), rises = want > pace; pace += (want - pace) * (1 - Math.exp(-dt / (rises ? 0.28 : want ? 0.5 : 0.32))); if (pace < 0.15) pace = 0;
-      const r = revs(pace, gear); if (r.gear !== gear) { shifted = now; gear = r.gear; } const high = (r.turns - IDLE) / (TOP - IDLE), clutch = now - shifted < 0.13 ? 0.45 : 1, load = rises && want - pace > 1 ? 1 : 0;
-      source.playbackRate.setTargetAtTime(r.turns / 30 / FIRE, now, 0.09); pipe.cover.frequency.setTargetAtTime(560 + high * 1500 + load * 700 * clutch, now, 0.1);
-      gain.gain.setTargetAtTime((0.22 + high * 0.07 + load * 0.05) * clutch * near, now, 0.08); fan.frequency.setTargetAtTime((r.turns / 60) * 13, now, 0.1); whir.gain.setTargetAtTime(high * 0.022, now, 0.15);
+      const want = Math.min(120, Math.abs(speed)); pace += (want - pace) * (1 - Math.exp(-dt / 0.1)); if (pace < 0.15) pace = 0;
+      const turns = revs(pace), high = (turns - IDLE) / (TOP - IDLE), load = Math.min(1, Math.max(0, (want - pace) / 4));
+      source.playbackRate.setTargetAtTime(turns / 30 / FIRE, now, 0.05); pipe.cover.frequency.setTargetAtTime(560 + high * 1500 + load * 700, now, 0.1);
+      gain.gain.setTargetAtTime((0.22 + high * 0.07 + load * 0.05) * near, now, 0.08); fan.frequency.setTargetAtTime((turns / 60) * 13, now, 0.1); whir.gain.setTargetAtTime(high * 0.022, now, 0.15);
     },
-    get state() { return { ctx: ctx?.state ?? "none", gain: ctx ? gain.gain.value : 0, turns: ctx ? Math.round(source.playbackRate.value * FIRE * 30) : 0, gear: gear + 1 }; },
+    get state() { return { ctx: ctx?.state ?? "none", gain: ctx ? gain.gain.value : 0, turns: ctx ? Math.round(source.playbackRate.value * FIRE * 30) : 0 }; },
   };
   return me;
 }

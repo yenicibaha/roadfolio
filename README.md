@@ -1,6 +1,6 @@
 <h1 align="center">roadfolio</h1>
 
-<p align="center"><b>A portfolio you drive through, for any profession.</b><br>Scroll, and a Beetle drives through the night behind your page. Between the sections the camera comes down to the car. At your skills it stops, and you walk all the way around it. After your contact details you stay behind, and it drives off into the sunrise.</p>
+<p align="center"><b>A portfolio you drive through, for any profession.</b><br>Scroll, or hold W and S or the up and down arrows, and a Beetle drives through the night behind your page. Between the sections the camera comes down to the car. At your skills it stops, and you walk all the way around it. After your contact details you stay behind, and it drives off into the sunrise.</p>
 
 <p align="center"><a href="https://baha.is-a.dev/roadfolio/"><b>Live demo</b></a> · <a href="https://github.com/new?template_name=roadfolio&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
@@ -95,7 +95,7 @@ More settings:
 | `"words"` | Your own headings, such as `{ "projects": "Gardens", "skills": "Seasons" }` |
 | `"pictures"` | The shape of the pictures: `wide`, `photo`, `square` or `tall` |
 | `"phone"`, `"address"` | Shown with your contact details |
-| `"engine"` | The sound of the engine, `true` or `false`. It idles while the car stands and revs with the speed of the page |
+| `"engine"` | The sound of the engine, `true` or `false`. It idles while the car stands and revs in proportion to its speed |
 | `"plate"` | The car's number plate: `{ "text": "HELLO 42", "country": "DEV" }` |
 | `"status"` | A line under your intro, such as "Open to work" |
 | `"language"` | `en` or `tr`, or another one you add |
