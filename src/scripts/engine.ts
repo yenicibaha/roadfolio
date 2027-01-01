@@ -43,12 +43,14 @@ export function record(ctx: BaseAudioContext) {
 export function small(ctx: BaseAudioContext, to: AudioNode) {
   const cut = ctx.createBiquadFilter(), lift = ctx.createBiquadFilter(), body = ctx.createBiquadFilter(), loud = ctx.createGain(), round = ctx.createWaveShaper();
   cut.type = "highpass"; cut.frequency.value = 130; lift.type = "highshelf"; lift.frequency.value = 480; lift.gain.value = 11; body.type = "peaking"; body.frequency.value = 620; body.Q.value = 0.8; body.gain.value = 7; loud.gain.value = 2.1;
-  round.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.5) / Math.tanh(1.5) * 0.22); cut.connect(lift).connect(body).connect(loud).connect(round).connect(to); return cut;
+  round.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.5) / Math.tanh(1.5) * 0.176); cut.connect(lift).connect(body).connect(loud).connect(round).connect(to); return cut;
 }
 
 export function createEngine(button: HTMLButtonElement) {
   const phone = matchMedia("(hover: none) and (pointer: coarse)").matches, OPEN = phone ? 1500 : 560; let ran = false, winding = false, wind: GainNode, disc: AudioBufferSourceNode;
   let heard = 0, close = 1, ctx: AudioContext | undefined, gain: GainNode, source: AudioBufferSourceNode, pipe: ReturnType<typeof exhaust>, fan: OscillatorNode, whir: GainNode, pace = 0, on = true;
+  let skipping = false, skipped = 0; addEventListener("scroll", () => { if (skipping) skipped = performance.now(); }, { passive: true }); for (const n of ["wheel", "touchmove", "keydown", "pointerdown"]) addEventListener(n, () => { skipping = false; }, { passive: true });
+  let calm = 0;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
   const show = () => { const live = on && ctx?.state === "running"; button.setAttribute("aria-pressed", String(live)); button.title = live ? button.dataset.on! : button.dataset.off!; };
   const HANDS = ["pointerup", "touchend", "keydown", "click"];
@@ -85,13 +87,16 @@ export function createEngine(button: HTMLButtonElement) {
     drive(speed: number, dt: number, near = 1) {
       if (!ctx || ctx.state !== "running") return; const now = ctx.currentTime; const at = performance.now(); dt = Math.min(0.2, heard ? (at - heard) / 1000 : dt); heard = at; close = near;
       const want = Math.min(120, Math.abs(speed)); pace += (want - pace) * (1 - Math.exp(-dt / 0.1)); if (pace < 0.15) pace = 0;
+      calm = want > 0.6 ? 0 : calm + dt; const mute = skipping && (calm < 0.25 || performance.now() - skipped < 600);
       const turns = revs(pace), high = (turns - IDLE) / (TOP - IDLE), load = Math.min(1, Math.max(0, (want - pace) / 4));
       if (winding) disc.playbackRate.setTargetAtTime(0.7 + Math.min(1, pace / 40) * 1.9, now, 0.1);
       source.playbackRate.setTargetAtTime(turns / 30 / FIRE, now, 0.05); pipe.cover.frequency.setTargetAtTime(OPEN + high * 1500 + load * 700, now, 0.1);
-      gain.gain.setTargetAtTime((0.22 + high * 0.07 + load * 0.05) * near * (winding ? 0.12 : 1), now, 0.08); fan.frequency.setTargetAtTime((turns / 60) * 13, now, 0.1); whir.gain.setTargetAtTime(high * 0.022, now, 0.15);
+      gain.gain.setTargetAtTime((0.22 + high * 0.07 + load * 0.05) * near * (mute ? 0 : winding ? 0.12 : 1), now, mute ? 0.03 : 0.08); fan.frequency.setTargetAtTime((turns / 60) * 13, now, 0.1); whir.gain.setTargetAtTime(high * 0.022, now, 0.15);
     },
+    /** A jump to a section from the menu: the car hurries there without a sound and only idles, until somebody drives on. */
+    skip() { skipping = true; calm = 0; skipped = performance.now(); },
     /** The way back to the start sounds like a record wound back by hand: it whirrs faster and faster, then slows down and stops. */
-    rewind(yes: boolean) { winding = yes; if (ctx) { wind.gain.setTargetAtTime(yes ? (phone ? 0.16 : 0.34) : 0, ctx.currentTime, yes ? 0.06 : 0.14); if (!yes) disc.playbackRate.setTargetAtTime(0.25, ctx.currentTime, 0.1); } },
+    rewind(yes: boolean) { winding = yes; if (ctx) { wind.gain.setTargetAtTime(yes ? (phone ? 0.128 : 0.34) : 0, ctx.currentTime, yes ? 0.06 : 0.14); if (!yes) disc.playbackRate.setTargetAtTime(0.25, ctx.currentTime, 0.1); } },
     get state() { return { ctx: ctx?.state ?? "none", gain: ctx ? gain.gain.value : 0, turns: ctx ? Math.round(source.playbackRate.value * FIRE * 30) : 0, wind: ctx ? wind.gain.value : 0 }; },
   };
   return me;

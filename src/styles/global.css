@@ -115,10 +115,15 @@ h3 { font-size: 18px; line-height: 1.4; }
   .top button { padding: 0 9px; font-size: 15px; }
   .lead { font-size: 19px; }
   .intro h1 { padding: 56px 0 44px; }
+  /* On a phone everything to tap sits in the middle. */
+  .top nav { flex: 1; } .top nav a { flex: 1 1 auto; justify-content: center; }
+  section { text-align: center; } .body .links { justify-content: center; }
   .posters { grid-template-columns: 1fr; }
   .tall article { display: grid; grid-template-columns: 40% 1fr; }
   .tall .poster { border: 0; border-right: 1px solid var(--line); }
   .repos { grid-template-columns: 1fr 1fr; }
+  .repos > :last-child:nth-child(even) { grid-column: auto; } .repos > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .contact { grid-template-columns: 1fr; }
   .contact a, .contact .copy { padding-inline: 8px; }
   .row { grid-template-columns: 1fr; }
   .row > :first-child { border-right: 0; padding-bottom: 0; }
