@@ -3,7 +3,7 @@
   "role": "Full-stack developer",
   "intro": "I build small, fast tools for people who would rather be doing something else.",
   "status": "Open to work",
-  "about": "This is a sample portfolio. Edit portfolio/portfolio.json and every word, link and window on this site becomes yours.",
+  "about": "This is a sample portfolio. Edit portfolio/portfolio.json and every word, link and picture on this site becomes yours.",
   "email": "ada@example.com",
   "github": "octocat",
   "links": [{ "label": "LinkedIn", "url": "https://www.linkedin.com" }],
@@ -29,5 +29,5 @@
     { "company": "Studio Fern", "role": "Junior developer", "from": "2022", "to": "2024", "text": "Shipped websites for museums, theatres and one lighthouse." }
   ],
   "education": [{ "school": "City University", "text": "BSc Computer Science", "dates": "2018 – 2022" }],
-  "skills": [["Languages", "TypeScript, Python, Rust, C#"], ["Web", "React, Svelte, Node.js, PostgreSQL"], ["Mobile", "Flutter, Firebase"]]
+  "skills": [["Languages", "TypeScript, Python, Rust, C#"], ["Web", "React, Svelte, Node.js, PostgreSQL"], ["Mobile", "Flutter, Firebase"], ["Tools", "Docker, GitHub Actions, Figma"]]
 }

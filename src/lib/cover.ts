@@ -1,8 +1,8 @@
 /** Draws a poster for a project that has no picture: 2048 x 1000, always the same for the same name. */
-export function cover(name: string, line: string, inside: boolean, index: number) {
+export function cover(name: string, line: string, index: number) {
   let seed = [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const hue = (index * 137 + 215 + Math.floor(random() * 30)) % 360, kind = index % 4, light = `hsl(${(hue + 35) % 360} 95% 68%)`, deep = `hsl(${hue} 70% 13%)`, mid = `hsl(${hue} 68% ${inside ? 24 : 36}%)`;
+  const hue = (index * 137 + 215 + Math.floor(random() * 30)) % 360, kind = index % 4, light = `hsl(${(hue + 35) % 360} 95% 68%)`, deep = `hsl(${hue} 70% 13%)`, mid = `hsl(${hue} 68% 36%)`;
   const safe = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   let art = "";
   if (kind === 0) for (let i = 0; i < 9; i++) art += `<circle cx="1560" cy="500" r="${70 + i * 62}" stroke-dasharray="${60 + random() * 500} ${20 + random() * 120}" transform="rotate(${random() * 360} 1560 500)"/>`;
@@ -12,6 +12,6 @@ export function cover(name: string, line: string, inside: boolean, index: number
   const wrap = (text: string, most: number, lines: number) => { const out = [""]; for (const w of text.split(" ")) (out.at(-1)! + " " + w).trim().length > most && out.at(-1) ? out.push(w) : (out[out.length - 1] = (out.at(-1)! + " " + w).trim()); return out.slice(0, lines); };
   const title = wrap(name, 11, 2), size = Math.min(190, 1500 / Math.max(...title.map((t) => t.length), 6)), top = 480 - (title.length - 1) * size * 0.5;
   const words = [...title.map((t, i) => `<text x="130" y="${top + i * size}" font-size="${size}" font-weight="800" fill="#fff" letter-spacing="-4">${safe(t)}</text>`), ...wrap(line, 26, 3).map((t, i) => `<text x="136" y="${top + title.length * size - size * 0.28 + i * 74}" font-size="60" font-weight="600" fill="${light}">${safe(t)}</text>`)];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1000" viewBox="0 0 2048 1000" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></linearGradient></defs><rect width="2048" height="1000" fill="url(#g)"/><g fill="none" stroke="${light}" stroke-width="20" stroke-linecap="round" opacity="${inside ? 0.55 : 1}">${art}</g>${words.join("")}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="3072" height="1500" viewBox="0 0 2048 1000" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></linearGradient></defs><rect width="2048" height="1000" fill="url(#g)"/><g fill="none" stroke="${light}" stroke-width="20" stroke-linecap="round">${art}</g>${words.join("")}</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

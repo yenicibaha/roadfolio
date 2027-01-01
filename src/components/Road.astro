@@ -1,121 +1,33 @@
 ---
-// The road behind the page. Scrolling drives the car; it changes sides between the sections and ends at the building.
-// Scrolling on, or waiting there for three seconds, lets the stork out: the same scene goes on, window by window.
-import { building, flats, sign, site } from "../lib/portfolio";
-import { labels as t } from "../lib/labels";
-import { birdFiles, towerFiles } from "../lib/tower";
+// The road behind the page. Scrolling drives the car, shows all of it between the sections, walks around it at the skills
+// and parks it at the contact.
+import { site } from "../lib/portfolio";
 import model from "../assets/models/beetle.glb?url";
-import skin from "../assets/models/beetle.webp";
-
-const house = { name: building.toUpperCase(), sign, flats: flats.map((f) => ({ key: f.key, cover: f.cover, inside: f.inside })), files: towerFiles, bird: birdFiles, car: { model, skin: skin.src, plate: site.plate } };
+import skin from "../assets/models/beetle.webp?url";
 ---
 
-<canvas class="road" aria-hidden="true" data-house={JSON.stringify(house)}></canvas>
-<div class="arrive" data-coming={t.entering}>
-  <button type="button" class="enter">{t.enter}</button>
-  <button type="button" class="stay">{t.stay}</button>
-</div>
+<canvas class="road" aria-hidden="true" data-car={JSON.stringify({ model, skin, plate: site.plate })}></canvas>
 
 <script>
-  import { createMusic } from "../scripts/music";
-  const canvas = document.querySelector<HTMLCanvasElement>(".road")!, bar = document.querySelector<HTMLElement>(".arrive")!, enter = bar.querySelector<HTMLElement>(".enter")!;
-  const root = document.documentElement, street = document.querySelector<HTMLElement>(".street")!, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const items = [...street.querySelectorAll<HTMLElement>("ol > li")], tabs = [...document.querySelectorAll<HTMLElement>(".dock a")];
-  const player = document.querySelector<HTMLButtonElement>(".music"), music = player && createMusic(player);
-  const label = enter.textContent!, WAIT = 3;
-  let road: ReturnType<typeof import("../scripts/road").createRoad> | undefined, step = 1, now = -1, trip = 0;
-
-  // ---- one scroll position for all of it: first the road, then the flight
-  const where = () => (road && scrollY > road.end + 4 ? (scrollY - road.end) / step : 0);
-  const update = () => {
-    if (!road) return;
-    const u = where(), near = Math.round(u), k = u > 0.86 && Math.abs(u - near) < 0.34 ? near : 0;
-    road.drive(scrollY, still ? near : u);
-    root.classList.toggle("away", u > 0.12);
-    if (k === now) return;
-    now = k;
-    street.classList.toggle("first", k === 1); street.classList.toggle("last", k === road.last);
-    items.forEach((li, i) => li.classList.toggle("on", i + 2 === k));
-    tabs.forEach((a, i) => (i + 2 === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-  };
-  const show = (u: number, smooth = false) => scrollTo({ top: road!.end + u * step, behavior: smooth && !still ? "smooth" : "instant" });
-
-  // ---- plays by itself: the stork gets out, then glides from window to window until the visitor takes over
-  const TAKEOFF = 9000, FLY = 2600, REST = 6200;
-  const halt = () => { cancelAnimationFrame(trip); trip = 0; root.classList.remove("playing"); };
-  const play = () => {
-    stop(); if (!road) return;
-    const { last } = road;
-    let from = where() > last - 0.05 ? 0 : where(), to = Math.floor(from + 0.02) + 1, since = performance.now();
-    root.classList.add("playing"); music?.begin();
-    const next = (ms: number) => {
-      const t = Math.max(0, ms - since), span = Math.max(500, (from < 1 ? TAKEOFF : FLY) * (to - from));
-      show(from + (to - from) * Math.min(1, t / span));
-      if (t > span && to >= last) return halt();
-      if (t > span + (to === 1 ? 1600 : REST)) { from = to; to++; since = ms; }
-      trip = requestAnimationFrame(next);
-    };
-    trip = requestAnimationFrame(next);
-  };
-  document.querySelectorAll(".play").forEach((b) => b.addEventListener("click", () => (trip ? halt() : play())));
-  for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, (e) => { if (trip && !(e.target as Element).closest?.(".play")) halt(); }, { passive: true });
-
-  // ---- waiting at the end of the road
-  let armed = false, timer = 0, jumped = false;
-  const stop = () => { clearInterval(timer); timer = 0; bar.classList.remove("counting"); enter.textContent = label; };
-  const arrive = (atEnd: boolean) => {
-    bar.classList.toggle("on", atEnd && !trip);
-    if (!atEnd) return stop();
-    if (timer || !armed || still || trip || document.hidden) return;
-    armed = false;
-    let left = WAIT; const say = () => (enter.textContent = `${bar.dataset.coming} ${left}`);
-    bar.classList.add("counting"); say();
-    timer = window.setInterval(() => { if (document.hidden) return stop(); left--; left > 0 ? say() : play(); }, 1000);
-  };
-  enter.addEventListener("click", (e) => { e.stopPropagation(); still ? show(1) : play(); });
-  // Anyone doing something at the end of the road is left alone. So is anyone who jumped there through the menu.
-  addEventListener("click", (e) => { stop(); jumped = Boolean((e.target as Element).closest?.('a[href^="#"]')); if (jumped) armed = false; });
-  addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Escape" || e.key === "Enter") stop(); });
-  document.addEventListener("selectionchange", () => { if (String(getSelection())) stop(); });
-  for (const type of ["wheel", "touchmove"]) addEventListener(type, () => (jumped = false), { passive: true });
-
-  // Links to the building and its windows land where the flight rests, not at the top of a box.
-  const stopFor = (hash: string) => { if (hash === "#building") return 1; const i = items.findIndex((li) => `#${li.id}` === hash); return i < 0 ? 0 : i + 2; };
-  document.addEventListener("click", (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'), u = a && road && stopFor(a.getAttribute("href")!); if (!u) return;
-    e.preventDefault(); halt(); show(u, where() > 0.5); history.replaceState(null, "", a!.getAttribute("href"));
-  });
-
+  const canvas = document.querySelector<HTMLCanvasElement>(".road")!, root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cards = [...document.querySelectorAll<HTMLElement>(".stage li")]; let shown = -2;
+  const around = (p: number) => { const k = p < 0 ? -1 : Math.floor(p * cards.length); if (k === shown) return; shown = k; cards.forEach((c, i) => c.classList.toggle("on", i === k)); };
   const start = async () => {
     try {
       const { createRoad } = await import("../scripts/road");
-      root.classList.add("fly"); // the windows get their scrolling room before anything is measured
-      road = createRoad(canvas, still, JSON.parse(canvas.dataset.house!), arrive);
-      const measure = () => { step = items[0].offsetHeight; road!.measure(); update(); };
-      step = items[0].offsetHeight; const at = stopFor(location.hash); if (at) { show(at); road.land(at); } update();
-      let wide = innerWidth;
-      addEventListener("scroll", () => { if (!jumped && road!.end - scrollY > 500) armed = true; update(); if (Math.abs(road!.end - scrollY) > 4) arrive(false); }, { passive: true });
-      addEventListener("resize", () => { if (innerWidth !== wide || matchMedia("(hover: hover)").matches) { wide = innerWidth; road!.resize(); measure(); } });
-      addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") road!.point(e.clientX / innerWidth, e.clientY / innerHeight); }, { passive: true });
-      street.addEventListener("click", (e) => { if (!(e.target as Element).closest("a, button, .card")) road!.knock(e.clientX / canvas.clientWidth, e.clientY / canvas.clientHeight); });
-      new ResizeObserver(measure).observe(document.querySelector("main")!);
-      canvas.classList.add("ready");
+      root.classList.add("drive"); // the open stretches get their room before anything is measured
+      const road = createRoad(canvas, still, JSON.parse(canvas.dataset.car!), around); let wide = innerWidth;
+      addEventListener("scroll", () => road.drive(scrollY), { passive: true });
+      addEventListener("resize", () => { if (innerWidth !== wide || matchMedia("(hover: hover)").matches) { wide = innerWidth; road.resize(); } });
+      new ResizeObserver(() => road.measure()).observe(document.querySelector("main")!);
+      canvas.classList.add("ready"); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
       if (location.hostname === "localhost") Object.assign(window, { road });
-    } catch (e) { root.classList.remove("fly"); if (location.hostname === "localhost") console.error(e); } // Without WebGL the page stays a plain list.
+    } catch (e) { root.classList.remove("drive"); if (location.hostname === "localhost") console.error(e); } // Without WebGL the page stays a plain one.
   };
   document.readyState === "complete" ? start() : addEventListener("load", start);
 </script>
 
 <style>
-  .road { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
+  .road { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100svh; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
   .road.ready { opacity: 1; }
-  :global(main) { transition: opacity 0.4s, visibility 0.4s; }
-  :global(.fly.away main) { opacity: 0; visibility: hidden; } /* clears the view of the car and the stork */
-  .arrive { position: fixed; z-index: 5; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; width: max-content; max-width: calc(100vw - 24px); background: var(--accent); color: #23130a; font-weight: 600; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s, transform 0.25s, visibility 0.25s; }
-  .arrive.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-  .arrive button { padding: 12px 18px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; }
-  .arrive .stay { display: none; border-left: 1px solid rgb(35 19 10 / 0.3); }
-  .arrive.counting .stay { display: block; }
-  .arrive button:hover { background: var(--accent-light); }
-  :global(body:has(.arrive.on) .note) { bottom: calc(78px + env(safe-area-inset-bottom)); }
 </style>

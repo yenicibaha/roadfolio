@@ -8,17 +8,17 @@
   --sheet: rgb(5 7 20 / 0.76);
   --gap: 150px;
   --pad: 24px;
-  --end: 130px; /* free view of the end of the road */
   --accent: #ffd9a0;
   --accent-light: #ffe8c4;
   --glow-a: rgb(120 60 200 / 0.4);
   --glow-b: rgb(30 90 190 / 0.38);
   --sky: linear-gradient(#04050f, #0b0d2a 45%, #0a0718);
+  --zenith: #070a24; --horizon: #3a2f66; --land: #2b3a4e; /* the drive */
 }
 /* Themes, picked with "theme" in portfolio.json. Add your own the same way. */
-[data-theme="sunset"] { --accent: #ffb48a; --accent-light: #ffd0b5; --glow-a: rgb(230 80 60 / 0.42); --glow-b: rgb(170 50 140 / 0.4); --sky: linear-gradient(#12060f, #2a0f24 45%, #170812); }
-[data-theme="forest"] { --accent: #b9f0a8; --accent-light: #d6f8cb; --glow-a: rgb(30 150 110 / 0.36); --glow-b: rgb(20 100 130 / 0.38); --sky: linear-gradient(#030c0b, #08211d 45%, #06120f); }
-[data-theme="mono"] { --accent: #f2f2f2; --accent-light: #fff; --glow-a: rgb(130 130 140 / 0.2); --glow-b: rgb(90 90 100 / 0.2); --sky: linear-gradient(#060607, #131316 45%, #0a0a0b); }
+[data-theme="sunset"] { --accent: #ffb48a; --accent-light: #ffd0b5; --glow-a: rgb(230 80 60 / 0.42); --glow-b: rgb(170 50 140 / 0.4); --sky: linear-gradient(#12060f, #2a0f24 45%, #170812); --zenith: #1c0b2a; --horizon: #a3485a; --land: #4a2f3e; }
+[data-theme="forest"] { --accent: #b9f0a8; --accent-light: #d6f8cb; --glow-a: rgb(30 150 110 / 0.36); --glow-b: rgb(20 100 130 / 0.38); --sky: linear-gradient(#030c0b, #08211d 45%, #06120f); --zenith: #04161a; --horizon: #2a6a5e; --land: #1f4a38; }
+[data-theme="mono"] { --accent: #f2f2f2; --accent-light: #fff; --glow-a: rgb(130 130 140 / 0.2); --glow-b: rgb(90 90 100 / 0.2); --sky: linear-gradient(#060607, #131316 45%, #0a0a0b); --zenith: #0a0a0d; --horizon: #46464f; --land: #34343b; }
 
 * { box-sizing: border-box; margin: 0; }
 html {
@@ -28,7 +28,7 @@ html {
     radial-gradient(55% 40% at 12% 22%, var(--glow-b), transparent),
     var(--sky) fixed;
 }
-body { color: var(--text); font: 400 17px/1.6 "Inter", system-ui, sans-serif; padding: 32px 24px 0; }
+body { color: var(--text); font: 400 17px/1.6 "Inter", system-ui, sans-serif; padding: 32px 24px 40px; }
 main, .top { max-width: 960px; margin: 0 auto; }
 .top, section { background: var(--sheet); border: 1px solid var(--line); }
 /* Boxes with an open stretch between them: the road behind shows there. */
@@ -42,8 +42,11 @@ a:hover { text-decoration-thickness: 2px; }
 .top nav, .top div { display: flex; }
 .top a { display: flex; align-items: center; height: 56px; padding: 0 var(--pad); text-decoration: none; border-right: 1px solid var(--line); }
 .top div a { border-right: 0; border-left: 1px solid var(--line); }
-.top a:hover { background: var(--text); color: var(--bg); }
-.top a:focus-visible { outline-offset: -4px; }
+.top button { padding: 0 var(--pad); border: 0; border-left: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
+.music::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 9px; border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
+.music[aria-pressed="true"]::after { background: var(--accent); border-color: var(--accent); }
+.top a:hover, .top button:hover { background: var(--text); color: var(--bg); }
+.top a:focus-visible, .top button:focus-visible { outline-offset: -4px; }
 
 .cell { padding: 20px var(--pad); }
 h1, h2, h3, strong { font-weight: 600; }
@@ -95,9 +98,10 @@ h3 { font-size: 18px; line-height: 1.4; }
   .posters article:last-child:nth-child(odd) .poster { border: 0; border-right: 1px solid var(--line); }
 }
 @media (max-width: 700px) {
-  :root { --pad: 16px; --gap: 230px; --end: 345px; }
-  body { padding: 16px 16px 0; font-size: 16px; }
-  .top a { height: 48px; padding: 0 12px; }
+  :root { --pad: 16px; --gap: 230px; }
+  body { padding: 16px 16px 40px; font-size: 16px; }
+  .top a { height: 48px; padding: 0 9px; font-size: 15px; }
+  .top button { padding: 0 9px; font-size: 15px; }
   .lead { font-size: 19px; }
   .intro h1 { padding: 56px 0 44px; }
   .intro .links { display: grid; grid-template-columns: auto auto; }
@@ -108,7 +112,30 @@ h3 { font-size: 18px; line-height: 1.4; }
   .row > :first-child { border-right: 0; padding-bottom: 0; }
   .row > :last-child { padding-top: 2px; }
 }
-@media (max-width: 370px) { .top a { padding: 0 6px; font-size: 14px; } }
+@media (max-width: 480px) { .music span { display: none; } .music::before { content: "♪"; } }
+@media (max-width: 385px) { .top a, .top button { padding: 0 5px; font-size: 13px; } .music::after { margin-left: 5px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .credit { padding: 4px 10px; font-size: 9px; color: rgb(214 219 240 / 0.62); }
 .credit a { color: inherit; text-decoration: none; }
+
+/* The skills: a plain list, until the car stops there and the camera walks around it. */
+.stage { border-top: 0; }
+.stage ol { list-style: none; padding: 0; }
+.stage li { padding: 18px var(--pad); }
+.stage li + li { border-top: 1px solid var(--line); }
+.drive { --sheet: rgb(6 8 22 / 0.86); }
+.drive :is(#projects, #github, #experience) { margin-top: 92vh; margin-top: 92svh; }
+.drive .intro { background: rgb(6 8 22 / 0.72); }
+.drive .stage { height: calc((var(--n) + 0.9) * 78vh + 100vh); margin: 0 calc(50% - 50vw); border: 0; background: none; }
+.drive .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.drive .pin h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.drive .stage li { position: absolute; left: 50%; bottom: clamp(20px, 7vh, 64px); width: min(560px, calc(100vw - 32px)); padding: 22px 26px 24px; border: 0; border-top: 3px solid var(--accent); background: rgb(6 8 22 / 0.86); text-align: center; opacity: 0; transform: translate(-50%, 14px); transition: opacity 0.35s, transform 0.35s; }
+.drive .stage li.on { opacity: 1; transform: translate(-50%, 0); }
+.drive .stage h3 { margin-bottom: 4px; font-size: 26px; }
+.drive .stage p { font-size: 18px; }
+.drive #contact { margin-top: 0; }
+.drive main { padding-bottom: 74vh; padding-bottom: 74svh; }
+@media (prefers-reduced-motion: reduce) { .drive .stage li { transition: none; } }
+.use { position: fixed; z-index: 5; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 10px 16px; background: var(--accent); color: #1a1208; font-weight: 600; text-decoration: none; }
+.use:hover { background: var(--accent-light); text-decoration: underline; }
+@media (max-width: 1100px) { .drive .stage li { bottom: calc(76px + env(safe-area-inset-bottom)); } }

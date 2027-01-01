@@ -1,8 +1,8 @@
 // Fills portfolio/portfolio.json from a public GitHub profile: npm run import -- your-username
-// Your most starred projects get the windows, the rest go to the repository list. The old file is kept next to it.
+// Your most starred repositories become the projects, the rest go to the repository list. The old file is kept next to it.
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 
-const user = process.argv[2], FILE = new URL("../portfolio/portfolio.json", import.meta.url), WINDOWS = 6;
+const user = process.argv[2], FILE = new URL("../portfolio/portfolio.json", import.meta.url), SHOWN = 6;
 if (!/^[a-z\d-]{1,39}$/i.test(user ?? "")) { console.error("Usage: npm run import -- your-github-username"); process.exit(1); }
 
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "roadfolio", ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) };
@@ -31,11 +31,11 @@ try {
     github: me.login,
     links: me.blog ? [{ label: "Website", url: web(me.blog) }] : [],
     language: old.language, theme: old.theme, plate: { text: me.login.toUpperCase().slice(0, 12) }, music: old.music,
-    projects: best.slice(0, WINDOWS).map((r) => ({ name: r.name, text: r.description || r.name, tech: tech(r), ...(r.homepage && { live: web(r.homepage) }), code: r.html_url })),
-    repos: best.slice(WINDOWS, WINDOWS + 12).map((r) => ({ name: r.name, url: r.html_url, text: r.description || "", tech: r.language || "", year: Number(r.created_at.slice(0, 4)) })),
+    projects: best.slice(0, SHOWN).map((r) => ({ name: r.name, text: r.description || r.name, tech: tech(r), ...(r.homepage && { live: web(r.homepage) }), code: r.html_url })),
+    repos: best.slice(SHOWN, SHOWN + 12).map((r) => ({ name: r.name, url: r.html_url, text: r.description || "", tech: r.language || "", year: Number(r.created_at.slice(0, 4)) })),
     jobs: [], education: [], skills: [],
   };
   await copyFile(FILE, new URL("../portfolio/portfolio.backup.json", import.meta.url));
   await writeFile(FILE, `${JSON.stringify(next, null, 2)}\n`);
-  console.log(`Done: ${next.projects.length} windows and ${next.repos.length} more repositories.\nNow open portfolio/portfolio.json and fix your role, add jobs, skills and pictures. The old file is portfolio.backup.json.`);
+  console.log(`Done: ${next.projects.length} projects and ${next.repos.length} more repositories.\nNow open portfolio/portfolio.json and fix your role, add jobs, skills and pictures. The old file is portfolio.backup.json.`);
 } catch (error) { console.error(error.message); process.exit(1); }
