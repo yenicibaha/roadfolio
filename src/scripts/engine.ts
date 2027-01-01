@@ -1,7 +1,7 @@
 // The engine, made from scratch without a recording: an air-cooled flat four that purrs at 850 turns a minute while the car
 // stands and revs in proportion to its speed. Browsers allow sound after the first tap or key press, so it
 // waits for one; the button in the header switches it off for good.
-const KEY = "roadfolio-engine", RATE = 44100, FIRE = 50, IDLE = 850, TOP = 5400, FULL = 13; // the speed at which it turns fastest
+const KEY = "roadfolio-engine", RATE = 44100, FIRE = 50, IDLE = 850, TOP = 5400, FULL = 24; // the speed at which it turns fastest
 
 /** Sixteen turns of the crank, two cylinders firing each turn. Every cylinder is a little different, as in a real one. */
 export function strokes(ctx: BaseAudioContext) {
