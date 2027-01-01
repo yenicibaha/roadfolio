@@ -160,3 +160,11 @@ h3 { font-size: 18px; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .drive .stage li { transition: none; } }
 /* Above the bar of the demo. */
 @media (max-width: 1560px) { .drive body:has(.trades) .stage li { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+
+/* Says what to do first. */
+.intro .down { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 34px; font-weight: 600; }
+.down svg { animation: down 1.6s ease-in-out infinite; }
+@keyframes down { 0%, 100% { transform: none; } 50% { transform: translateY(7px); } }
+html:not(.drive) .down .keys { display: none; }
+@media not all and (hover: hover) { .down .keys { display: none; } }
+@media (prefers-reduced-motion: reduce) { .down svg { animation: none; } .down .keys { display: none; } }

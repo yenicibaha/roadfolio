@@ -9,7 +9,8 @@ import { createPace } from "./pace";
 // and shows all of it. At the skills the car stops and the camera walks around it. After the contact the camera stays behind, and the
 // car drives off into the sunrise.
 const EYE = 2.6, FAR = 95, REAR = 60, SHEET = 960;
-const TOP = 1800, LEAVE = 5.5, GONE = 30; // the car's top speed in scrolled pixels a second, and in road units a second once it drives away from the camera, and how far it goes then
+export const TOP = 1100; // the speed limit, in scrolled pixels a second: page and car keep to it
+const LEAVE = 5.5, GONE = 30; // once it drives away from the camera: its speed in road units a second and how far it goes
 const SPEED = 0.024, START = 3; // road units per scrolled pixel, and where the page's top is
 const SWING = 2.4, TURN = 2.6, TURNS = 8; // how far a crossing goes sideways, how long it takes, the most there can be
 const CAR = 1.7, LANE = 3.05; // metres: the car's width, and half the road's
@@ -114,7 +115,7 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
   function draw(dt = 0) {
     // Past the contact the camera stays, and only the car goes on.
     const gone = MathUtils.clamp((now - close.stays) / Math.max(1, bottom - close.stays), 0, 1), s = START + driven(Math.min(now, close.stays)) * SPEED, at = s + depth, there = at + left, base = y(at), here = side(at), kx = slope(x, at), yaw = Math.atan(kx), v = shot(now), moved = s + left - before, rolled = s - beforeS; before = s + left; beforeS = s; light(MathUtils.smoothstep(gone, 0.02, 0.8)); const turn = Math.atan(slope(x, there));
-    if (dt) onDrive((rolled / SPEED / dt) * 0.012 + MathUtils.clamp(leaves / LEAVE, -1, 1) * 18, dt, 1 - (left / GONE) * 0.85); uniforms.s.value = s; uniforms.base.value = base; uniforms.mid.value = SWING * here;
+    if (dt) onDrive((rolled / SPEED / dt) * 0.012 + MathUtils.clamp(leaves / LEAVE, -1, 1) * 11, dt, 1 - (left / GONE) * 0.85); uniforms.s.value = s; uniforms.base.value = base; uniforms.mid.value = SWING * here;
     way += moved; steer = MathUtils.damp(steer, still ? 0 : MathUtils.clamp(moved / Math.max(dt, 0.008) / 30, -1, 1), 5, dt); lean = MathUtils.damp(lean, MathUtils.clamp((kx - slope(x, at - 1.2)) * 0.4, -0.08, 0.08), 8, dt);
     const c = car.root; c.position.set(x(there) + half * 0.5 * Math.cos(turn), y(there) - base + 0.004, -depth - left + half * 0.5 * Math.sin(turn)); // the middle of its lane
     c.rotation.set(Math.atan(slope(y, there)), -turn * 0.95, lean, "YXZ"); U.car.value.copy(c.position); U.ahead.value.set(Math.sin(turn), 0, -Math.cos(turn)); U.metre.value = CAR / size;
@@ -147,10 +148,10 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
     const to = goal(), home = now < close.stays, want = MathUtils.clamp((to - left) * 2.5, home ? -30 : -LEAVE, LEAVE);
     leaves = MathUtils.damp(leaves, want, home ? 8 : 1.8, dt); left = Math.max(0, left + leaves * dt); if (leaves > 0 && left >= to && !home) { left = to; leaves = 0; } if (Math.abs(to - left) < 0.02 && Math.abs(leaves) < 0.1) { left = to; leaves = 0; }
   }
-  let rest = 0, rest_ = 0;
+  let rest = 0, rest_ = 0, free = false;
   function frame(ms: number) {
     const gap = ms - last, dt = MathUtils.clamp(gap / 1000, 0.001, 0.05); last = ms; // the first gap can be negative
-    { const was = now, most = TOP * Math.max(1, Math.abs(target - was) / (height * 1.6)) * dt; now = still ? target : was + MathUtils.clamp(MathUtils.damp(was, target, 6, dt) - was, -most, most); } // only a jump to another part of the page is faster
+    { const was = now, most = TOP * (free ? 12 : 1.15) * Math.max(1, Math.abs(target - was) / (height * 1.6)) * dt; now = still ? target : was + MathUtils.clamp(MathUtils.damp(was, target, 6, dt) - was, -most, most); } // only a jump to another part of the page is faster
     if (Math.abs(now - target) < 0.3) now = target;
     if (still) left = goal(); else leave(dt); const calm = now === target && !leaves; rest = calm ? rest + 1 : 0; if (!calm && rest_ > 2) pace.tick(gap); rest_ = calm ? 0 : rest_ + 1;
     { const f = able && rest > 10; if (f !== sharp) { sharp = f; slow = 0; fit(); } else if (sharp && rest > 16 && gap < 250) { slow = slow * 0.9 + gap * 0.1; if (rest > 50 && slow > 24) able = false; } } // too slow for every pixel: stay light
@@ -180,5 +181,5 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
   /** Milliseconds for the quickest of some pictures at a place on the page, waiting for the graphics card each time. */
   const bench = (top: number, ratio: number, n = 12) => { const gl = renderer.getContext(), px = new Uint8Array(4), old = now; film.size(Math.round(width * ratio), Math.round(height * ratio)); now = top; const one = () => { draw(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); let ms = 1e3; for (let i = 0; i < n; i++) { const t = performance.now(); one(); ms = Math.min(ms, performance.now() - t); } now = old; fit(); return +ms.toFixed(1); };
   pace.guess(bench(now, pace.ratio, 4)); draw();
-  return { drive(top: number) { target = MathUtils.clamp(top, 0, bottom); wake(); }, resize, measure, bench, info: () => ({ left, leaves, seen: seen(START + driven(Math.min(now, close.stays)) * SPEED, y(START + driven(Math.min(now, close.stays)) * SPEED + depth)), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio: pace.ratio, now, bottom, shot: shot(now), stage, stops, end, size }) };
+  return { /** Lifts the speed limit, for winding back. */ free(yes: boolean) { free = yes; }, drive(top: number) { target = MathUtils.clamp(top, 0, bottom); wake(); }, resize, measure, bench, info: () => ({ left, leaves, seen: seen(START + driven(Math.min(now, close.stays)) * SPEED, y(START + driven(Math.min(now, close.stays)) * SPEED + depth)), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio: pace.ratio, now, bottom, shot: shot(now), stage, stops, end, size }) };
 }

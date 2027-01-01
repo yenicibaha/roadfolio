@@ -36,6 +36,7 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
         {site.cv && <a href={at(site.cv)}>{t.cv}</a>}
         {github && <a href={github}>GitHub</a>}
       </p>
+      <p class="down" aria-hidden="true"><span>{t.down}<span class="keys"> {t.downKeys}</span></span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" /></svg></p>
     </section>
 
     <section id="projects">

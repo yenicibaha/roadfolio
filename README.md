@@ -95,7 +95,7 @@ More settings:
 | `"words"` | Your own headings, such as `{ "projects": "Gardens", "skills": "Seasons" }` |
 | `"pictures"` | The shape of the pictures: `wide`, `photo`, `square` or `tall` |
 | `"phone"`, `"address"` | Shown with your contact details |
-| `"engine"` | The sound of the engine, `true` or `false`. It idles while the car stands and revs in proportion to its speed |
+| `"engine"` | The sound of the engine, `true` or `false`. It idles while the car stands and revs in proportion to its speed. The speed limit is `TOP` in `src/scripts/road.ts` |
 | `"plate"` | The car's number plate: `{ "text": "HELLO 42", "country": "DEV" }` |
 | `"status"` | A line under your intro, such as "Open to work" |
 | `"language"` | `en` or `tr`, or another one you add |
