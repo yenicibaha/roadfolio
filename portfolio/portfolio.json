@@ -1,34 +1,44 @@
 {
+  "demo": true,
   "profession": "developer",
-  "name": "Ada Park",
-  "role": "Full-stack developer",
-  "intro": "I build small, fast tools for people who would rather be doing something else.",
-  "status": "Open to work",
-  "about": "This is a sample portfolio. Edit portfolio/portfolio.json and every word, link and picture on this site becomes yours.",
-  "email": "ada@example.com",
-  "github": "octocat",
-  "links": [{ "label": "LinkedIn", "url": "https://www.linkedin.com" }],
+  "name": "Baha Yenici",
+  "role": "Computer Engineering student, mobile and full-stack developer",
+  "intro": "I build mobile, web and AI products, and I am co-founder and technical lead of CyprusGO and Zeytin.",
+  "status": "I am looking for a long-term software engineering internship.",
+  "about": "I am a fourth-year Computer Engineering student at Eastern Mediterranean University. This is the demo of roadfolio, the template I made: edit portfolio/portfolio.json and every word, link and picture here becomes yours.",
+  "email": "yenicibaha@gmail.com",
+  "github": "yenicibaha",
+  "cv": "https://baha.is-a.dev/Baha-Yenici-CV.pdf",
+  "links": [{ "label": "LinkedIn", "url": "https://www.linkedin.com/in/bahayenici" }, { "label": "baha.is-a.dev", "url": "https://baha.is-a.dev" }],
   "language": "en",
   "theme": "night",
-  "plate": { "text": "HELLO 42", "country": "DEV" },
+  "font": "inter",
+  "boxes": "sheet",
+  "hover": "lift",
+  "plate": { "text": "35 YNC 45", "country": "TR" },
+  "engine": true,
   "music": true,
   "projects": [
-    { "name": "Tidepool", "text": "A shared calendar that finds the hour everyone is free, without a single email.", "short": "Finds the hour everyone is free", "details": "TypeScript, React, PostgreSQL", "url": "https://example.com", "code": "https://github.com/octocat/Hello-World" },
-    { "name": "Night Bus", "text": "Live departures for the last ride home, readable at arm's length in the rain.", "short": "Live times for the last ride home", "details": "Flutter, Firebase", "url": "https://example.com", "button": "App Store" },
-    { "name": "Paper Kite", "text": "A one-button flying game where the wind follows the music.", "short": "A flying game steered by music", "details": "Unity, C#", "url": "https://example.com", "button": "Play" },
-    { "name": "Loupe", "text": "A command line tool that explains what a slow SQL query is waiting for.", "short": "Explains slow SQL queries", "details": "Rust", "code": "https://github.com/octocat/Hello-World" },
-    { "name": "Greenhouse", "text": "Sensors, charts and one honest alarm for people who forget their plants.", "short": "One honest alarm for your plants", "details": "Python, MQTT, Raspberry Pi", "code": "https://github.com/octocat/Hello-World" },
-    { "name": "Marginalia", "text": "Notes that stay attached to the sentence they were written about.", "short": "Notes that stay with the sentence", "details": "Svelte, SQLite", "url": "https://example.com" }
+    { "name": "CyprusGO", "text": "City buses, intercity routes, campus shuttles and taxis in Cyprus in one app. Maps and timetables work offline.", "details": "Flutter, Dart, OpenStreetMap", "image": "cyprusgo.png", "url": "https://cypgo.app/download", "button": "Download" },
+    { "name": "Zeytin", "text": "An app that sells end-of-day food from shops in Izmir as discounted surprise bags.", "details": "Flutter, Firebase, TypeScript", "image": "zeytin.png", "url": "https://zeytin.app/indir", "button": "Download", "code": "https://github.com/yenicibaha/zeytin-app" },
+    { "name": "23.59 PARTY", "text": "A New Year's Eve party in the browser with 15 real-time multiplayer 3D games.", "details": "Node.js, WebSocket, three.js", "image": "party.png", "url": "https://2359.party", "code": "https://github.com/yenicibaha/2359.party" },
+    { "name": "5x5x5", "text": "A first-person horror puzzle: every door leads back into the same room, and each time something is wrong.", "details": "TypeScript, three.js, Web Audio", "image": "5x5x5.png", "url": "https://baha.is-a.dev/5x5x5/", "button": "Play" },
+    { "name": "Grandma's Couch", "text": "A short 3D digging game: grandma's ring is lost in the couch, and the deeper you dig, the further back in time you go.", "details": "TypeScript, three.js, Vite", "image": "grandmas-couch.jpg", "url": "https://baha.is-a.dev/grandmascouch/", "button": "Play", "code": "https://github.com/yenicibaha/grandmas-couch" },
+    { "name": "Pin Person", "text": "A map guessing game: see a famous face and pin where they were born, alone or in real-time duels.", "details": "React, Flutter, Node.js, Socket.IO", "image": "pinperson.png", "url": "https://pinperson.com", "code": "https://github.com/yenicibaha/pinperson-app" },
+    { "name": "Know My BOO!", "text": "A quiz for two phones in 12 languages, with end-to-end encrypted live rooms.", "details": "JavaScript, Web Crypto, Node.js", "image": "knowmyboo.png", "url": "https://knowmyboo.com", "code": "https://github.com/yenicibaha/knowmyboo" },
+    { "name": "BırakGez", "text": "A luggage storage marketplace: a map-based web app, a Flutter app and the server behind both.", "details": "Flutter, Node.js, SQLite, MapLibre", "image": "birakgez.png", "url": "https://baha.is-a.dev/birakgez/", "button": "Live demo", "code": "https://github.com/yenicibaha/birakgez" }
   ],
   "more": [
-    { "name": "dotfiles", "url": "https://github.com/octocat/Hello-World", "text": "The setup behind everything else", "details": "Shell", "year": 2026 },
-    { "name": "tiny-router", "url": "https://github.com/octocat/Hello-World", "text": "Client-side routing in under a kilobyte", "details": "TypeScript", "year": 2025 },
-    { "name": "advent", "url": "https://github.com/octocat/Hello-World", "text": "Puzzle solutions, mostly on time", "details": "Python", "year": 2024 }
+    { "name": "AJANS", "url": "https://github.com/yenicibaha/ajans", "text": "Coordinates several AI agents on one codebase", "details": "Python, Node.js", "year": 2026 },
+    { "name": "Drift Meet", "url": "https://github.com/yenicibaha/drift-meet", "text": "Multiplayer night drift and racing game for Roblox", "details": "Luau, Rojo", "year": 2026 },
+    { "name": "QuizMaker", "url": "https://github.com/yenicibaha/quiz-maker", "text": "Turns Word lecture notes into quiz questions", "details": "React, OpenAI API", "year": 2024 }
   ],
   "jobs": [
-    { "company": "Northlight", "role": "Software developer", "from": "2024", "text": "Own the booking service and the two apps that depend on it." },
-    { "company": "Studio Fern", "role": "Junior developer", "from": "2022", "to": "2024", "text": "Shipped websites for museums, theatres and one lighthouse." }
+    { "company": "Zeytin", "role": "Co-founder, technical lead", "from": "11/2026", "text": "I lead the product and the technical work, and build the Flutter app and the Firebase backend." },
+    { "company": "CyprusGO", "role": "Co-founder, technical lead", "from": "12/2024", "text": "I lead the technical work. I built the Flutter app and took it to the App Store." },
+    { "company": "Nosyon Design Innovation", "url": "https://www.nosyon.com.tr", "role": "Software engineer", "from": "07/2026", "to": "10/2026", "text": "Took part in the development of Nosyon AI, which turns industrial design input into technical briefs." },
+    { "company": "NeoOne Technology", "url": "https://neoonetech.com", "role": "App development intern", "from": "06/2026", "to": "09/2026", "text": "Built a web and mobile app for supermarket campaigns and a Maestro end-to-end test suite." }
   ],
-  "education": [{ "school": "City University", "text": "BSc Computer Science", "dates": "2018 – 2022" }],
-  "skills": [["Languages", "TypeScript, Python, Rust, C#"], ["Web", "React, Svelte, Node.js, PostgreSQL"], ["Mobile", "Flutter, Firebase"], ["Tools", "Docker, GitHub Actions, Figma"]]
+  "education": [{ "school": "Eastern Mediterranean University", "text": "B.Sc. Computer Engineering", "dates": "2023 – 2027" }],
+  "skills": [["Languages", "JavaScript, TypeScript, Dart, Python, SQL"], ["Mobile and web", "Flutter, React Native, React, Node.js, FastAPI"], ["Data and cloud", "PostgreSQL, MongoDB, Firebase, Docker, Cloudflare"], ["AI and testing", "LangChain, LangGraph, Maestro, GitHub Actions"]]
 }

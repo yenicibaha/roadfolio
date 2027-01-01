@@ -1,0 +1,59 @@
+/* The choices of portfolio.json: "font", "boxes" and "hover". Each is a few lines; copy one to add your own. */
+
+/* ---- "font" */
+:root { --font: "Inter", system-ui, sans-serif; --title: var(--font); --tight: -0.045em; }
+[data-font="grotesk"] { --font: "Space Grotesk", system-ui, sans-serif; }
+[data-font="serif"] { --font: "Source Serif 4", Georgia, serif; --tight: -0.03em; }
+[data-font="mono"] { --font: "JetBrains Mono", ui-monospace, monospace; --tight: -0.07em; }
+[data-font="rounded"] { --font: "Nunito", system-ui, sans-serif; --tight: -0.035em; }
+[data-font="display"] { --title: "Bricolage Grotesque", system-ui, sans-serif; }
+[data-font="mono"] body { font-size: 15.5px; }
+h1, h2, h3 { font-family: var(--title); }
+
+/* ---- "boxes": "sheet" is the ruled one of global.css */
+[data-boxes="glass"] { --line: rgb(255 255 255 / 0.16); --round: 22px; }
+[data-boxes="glass"] :is(.top, section:not(.stage)), .drive[data-boxes="glass"] .stage li { background: linear-gradient(150deg, rgb(34 38 66 / 0.66), rgb(10 12 30 / 0.66)); border: 1px solid rgb(255 255 255 / 0.2); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+[data-boxes="outline"] { --line: color-mix(in srgb, var(--accent) 42%, transparent); --round: 4px; }
+[data-boxes="outline"] :is(.top, section:not(.stage)), .drive[data-boxes="outline"] .stage li { background: rgb(4 5 14 / 0.62); border: 2px solid var(--accent); }
+[data-boxes="paper"] { --text: #17150f; --muted: #5d574a; --line: rgb(40 32 14 / 0.2); --bg: #f6f1e6; --round: 3px; }
+[data-boxes="paper"] :is(.top, section:not(.stage)), .drive[data-boxes="paper"] .stage li { background: #f6f1e6; border: 0; box-shadow: 0 18px 50px rgb(0 0 0 / 0.45); }
+[data-boxes="paper"] :is(.away, .trades) { --text: #ededed; color: #ededed; }
+.drive[data-boxes="paper"] .stage li { border-top: 3px solid var(--accent); }
+[data-boxes="none"] { --line: transparent; }
+[data-boxes="none"] :is(.top, section:not(.stage)), .drive[data-boxes="none"] .stage li { background: radial-gradient(closest-side, rgb(4 5 16 / 0.8), rgb(4 5 16 / 0.62) 70%, transparent); border: 0; box-shadow: none; }
+[data-boxes="none"] section:not(.stage, .intro) { background: linear-gradient(90deg, transparent, rgb(4 5 16 / 0.8) 7%, rgb(4 5 16 / 0.8) 93%, transparent); }
+@media (min-width: 1080px) { [data-boxes="none"] section:not(.stage, .intro) { margin-inline: -56px; padding-inline: 56px; } }
+[data-boxes="cards"] { --line: rgb(255 255 255 / 0.1); --round: 16px; --gap-in: 16px; }
+[data-boxes="cards"] section:not(.stage, .intro) { background: none; border: 0; }
+[data-boxes="cards"] :is(.top, .intro, h2, .posters article, .repos li, .contact li, .row, .cell), .drive[data-boxes="cards"] .stage li { background: rgb(14 17 36 / 0.93); border: 1px solid var(--line); border-radius: var(--round); }
+[data-boxes="cards"] .stage :is(h2) { border: 0; }
+[data-boxes="cards"] :is(.posters, .repos, .contact) { gap: var(--gap-in); overflow: visible; border: 0; margin-top: var(--gap-in); }
+[data-boxes="cards"] :is(.posters, .repos, .contact) > * { margin: 0; }
+[data-boxes="cards"] :is(.posters article, .repos li, .contact li) { overflow: clip; }
+[data-boxes="cards"] :is(.row, .cell) { margin-top: var(--gap-in); }
+[data-boxes="cards"] h2 { padding-block: 18px; }
+[data-boxes="cards"] .row > :first-child { border-right-color: transparent; }
+
+/* Every box with round corners stands alone. */
+:is([data-boxes="glass"], [data-boxes="outline"], [data-boxes="paper"], [data-boxes="cards"]) :is(.top, section:not(.stage)) { border-radius: var(--round); }
+:is([data-boxes="glass"], [data-boxes="outline"], [data-boxes="paper"], [data-boxes="cards"]) :is(.intro, section:not(.stage) + section:not(.stage)) { margin-top: 16px; }
+:is([data-boxes="glass"], [data-boxes="outline"], [data-boxes="paper"]) :is(.posters, .repos, .contact):last-child { border-radius: 0 0 calc(var(--round) - 1px) calc(var(--round) - 1px); overflow: clip; }
+.drive:is([data-boxes="glass"], [data-boxes="outline"], [data-boxes="paper"], [data-boxes="cards"]) .stage li { border-radius: var(--round); }
+.top { overflow: clip; }
+
+/* ---- "hover": what answers the pointer. Only where there is one. */
+@media (hover: hover) {
+  .posters article, .repos li, .contact li, .poster img { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, background-color 0.2s, filter 0.3s; }
+  [data-hover="lift"] :is(.posters, .repos) { overflow: visible; }
+  [data-hover="lift"] :is(.posters article, .repos li):hover { position: relative; z-index: 2; transform: translateY(-7px); background-color: var(--raised, rgb(18 22 46)); box-shadow: 0 22px 44px rgb(0 0 0 / 0.55), 0 0 0 1px var(--line); }
+  [data-hover="glow"] :is(.posters, .repos) { overflow: visible; }
+  [data-hover="glow"] :is(.posters article, .repos li):hover { position: relative; z-index: 2; box-shadow: 0 0 0 1px var(--accent), 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent); }
+  [data-hover="zoom"] .poster { overflow: clip; }
+  [data-hover="zoom"] .posters article:hover .poster img { transform: scale(1.055); }
+  [data-hover="zoom"] .posters:hover article:not(:hover) .poster img { filter: brightness(0.6) saturate(0.7); }
+  [data-hover="zoom"] .repos li:hover { background-color: rgb(127 135 180 / 0.16); }
+  [data-hover="none"] :is(.top a, .top button, .contact a, .contact .copy):hover { background: none; color: inherit; text-decoration: underline; }
+  [data-boxes="paper"] { --raised: #fffdf7; }
+}
+@media (prefers-reduced-motion: reduce) { .posters article, .repos li, .poster img { transition: none; } }
+@media (max-width: 700px) { [data-boxes="glass"] :is(.top, section:not(.stage)), .drive[data-boxes="glass"] .stage li { background: linear-gradient(150deg, rgb(34 38 66 / 0.88), rgb(10 12 30 / 0.88)); -webkit-backdrop-filter: none; backdrop-filter: none; } }

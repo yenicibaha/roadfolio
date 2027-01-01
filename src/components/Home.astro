@@ -10,7 +10,7 @@ const { site, t, shape, projects, more, github } = open(Astro.url), sample = Ast
 const music = site.music && Object.values(import.meta.glob<string>("../assets/music/*.{m4a,mp3}", { eager: true, query: "?url", import: "default" }))[0];
 ---
 
-<Layout title={`${site.name} – ${site.role}`} description={site.intro} path="/" index={!sample}>
+<Layout title={demo ? `roadfolio – a 3D portfolio template, shown with ${site.name}'s work` : `${site.name} – ${site.role}`} description={site.intro} path="/" index={!sample}>
   <Road />
   <header class="top">
     <nav>
@@ -19,7 +19,10 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
       {site.skills.length > 0 && <a href="#skills">{t.skills}</a>}
       <a href="#contact">{t.contact}</a>
     </nav>
+    <div class="sounds">
+      {site.engine && <button type="button" class="engine" hidden aria-pressed="false" aria-label={t.engine} data-on={t.engineOff} data-off={t.engineOn}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor" /><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.4 6.3a8 8 0 0 1 0 11.4" /><path class="off" d="m16 9.5 5 5m0-5-5 5" /></svg></button>}
     {music && <button type="button" class="music" data-src={music} aria-pressed="false" aria-label={t.music}><span>{t.music}</span></button>}
+    </div>
   </header>
 
   <main>
@@ -28,6 +31,7 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
       <p class="role">{site.role}</p>
       <p class="lead">{site.intro}</p>
       {site.status && <p><strong>{site.status}</strong></p>}
+      {sample && <p class="muted">Everything on this page is sample text, to show the template for this profession.</p>}
       <p class="links">
         {site.cv && <a href={at(site.cv)}>{t.cv}</a>}
         {github && <a href={github}>GitHub</a>}
@@ -133,9 +137,9 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
         {site.links.map((l) => <li><a href={at(l.url)}>{l.label}</a></li>)}
       </ul>
       {site.address && <p class="cell address">{site.address}</p>}
-      <p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>
     </section>
   </main>
+  <footer class="away"><p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p></footer>
   {demo && <Trades />}
 </Layout>
 

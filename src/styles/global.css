@@ -28,7 +28,7 @@ html {
     radial-gradient(55% 40% at 12% 22%, var(--glow-b), transparent),
     var(--sky) fixed;
 }
-body { color: var(--text); font: 400 17px/1.6 "Inter", system-ui, sans-serif; padding: 32px 24px 40px; }
+body { color: var(--text); font: 400 17px/1.6 var(--font); padding: 32px 24px 40px; }
 main, .top { max-width: 960px; margin: 0 auto; }
 .top, section { background: var(--sheet); border: 1px solid var(--line); }
 /* Boxes with an open stretch between them: the road behind shows there. */
@@ -40,6 +40,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 .top { display: flex; justify-content: space-between; }
 .top nav, .top div { display: flex; }
+.top .engine { display: flex; align-items: center; } .top .engine[hidden], .engine .wave, .engine[aria-pressed="true"] .off { display: none; } .engine[aria-pressed="true"] .wave { display: inline; }
 .top a { display: flex; align-items: center; height: 56px; padding: 0 var(--pad); text-decoration: none; border-right: 1px solid var(--line); }
 .top div a { border-right: 0; border-left: 1px solid var(--line); }
 .top button { padding: 0 var(--pad); border: 0; border-left: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -58,7 +59,7 @@ h3 { font-size: 18px; line-height: 1.4; }
 
 .intro { background: rgb(5 7 20 / 0.7); padding-bottom: 40px; text-align: center; }
 .intro > p { padding: 0 var(--pad); }
-.intro h1 { font-size: clamp(52px, 11vw, 104px); line-height: 1; letter-spacing: -0.045em; padding: 72px 0 64px; margin: 0; }
+.intro h1 { font-size: clamp(52px, 11vw, 104px); line-height: 1; letter-spacing: var(--tight); padding: 72px 0 64px; margin: 0; }
 .role { font-size: 18px; color: var(--muted); margin-bottom: 14px; }
 .lead { font-size: 21px; line-height: 1.5; max-width: 768px; margin: 0 auto 14px; text-wrap: balance; }
 .intro .links { justify-content: center; margin-top: 24px; }
@@ -114,7 +115,6 @@ h3 { font-size: 18px; line-height: 1.4; }
   .top button { padding: 0 9px; font-size: 15px; }
   .lead { font-size: 19px; }
   .intro h1 { padding: 56px 0 44px; }
-  .intro .links { display: grid; grid-template-columns: auto auto; }
   .posters { grid-template-columns: 1fr; }
   .tall article { display: grid; grid-template-columns: 40% 1fr; }
   .tall .poster { border: 0; border-right: 1px solid var(--line); }
@@ -124,11 +124,14 @@ h3 { font-size: 18px; line-height: 1.4; }
   .row > :first-child { border-right: 0; padding-bottom: 0; }
   .row > :last-child { padding-top: 2px; }
 }
-@media (max-width: 480px) { .top a, .top button { padding: 0 7px; font-size: 14px; white-space: nowrap; } .music span { display: none; } .music::before { content: "♪"; } }
-@media (max-width: 385px) { .top a, .top button { padding: 0 5px; font-size: 13px; } .music::after { margin-left: 5px; } }
+@media (max-width: 480px) { .top a, .top button { padding: 0 7px; font-size: 14px; white-space: nowrap; } .music span, .music::after { display: none; } .music::before { content: "♪"; font-size: 17px; } .top .music[aria-pressed="true"] { color: var(--accent); } }
+@media (max-width: 385px) { .top a, .top button { padding: 0 5px; font-size: 13px; } }
 @media (max-width: 345px) { .top a, .top button { padding: 0 3px; font-size: 12px; } .contact a { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .credit { padding: 4px 10px; font-size: 9px; color: rgb(214 219 240 / 0.62); }
+/* After the contact the camera stays and the car drives off. */
+.drive .away { display: flex; align-items: flex-end; justify-content: center; height: 170vh; height: 170svh; }
+.away { max-width: 960px; margin: 0 auto; text-align: center; }
 .credit a { color: inherit; text-decoration: none; }
 
 /* The skills: a plain list, until the car stops there and the camera walks around it. */
@@ -149,4 +152,5 @@ h3 { font-size: 18px; line-height: 1.4; }
 .drive #contact { margin-top: 0; }
 .drive main { padding-bottom: 74vh; padding-bottom: 74svh; }
 @media (prefers-reduced-motion: reduce) { .drive .stage li { transition: none; } }
-@media (max-width: 1100px) { .drive .stage li { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+/* Above the bar of the demo. */
+@media (max-width: 1560px) { .drive body:has(.trades) .stage li { bottom: calc(84px + env(safe-area-inset-bottom)); } }

@@ -1,10 +1,10 @@
 <h1 align="center">roadfolio</h1>
 
-<p align="center"><b>A portfolio you drive through, for any profession.</b><br>Scroll, and a Beetle drives through the night behind your page. Between the sections the camera comes down to the car. At your skills it stops, and you walk all the way around it. At your contact details it parks.</p>
+<p align="center"><b>A portfolio you drive through, for any profession.</b><br>Scroll, and a Beetle drives through the night behind your page. Between the sections the camera comes down to the car. At your skills it stops, and you walk all the way around it. After your contact details you stay behind, and it drives off into the sunrise.</p>
 
 <p align="center"><a href="https://baha.is-a.dev/roadfolio/"><b>Live demo</b></a> · <a href="https://github.com/new?template_name=roadfolio&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
-![A Beetle drives down a road at night, the camera circles it while the skills change, and it parks where the road ends](docs/demo.gif)
+![A Beetle drives down a road at night, the camera circles it while the skills change, and it drives away into the sunrise](docs/demo.gif)
 
 You edit one JSON file. No 3D knowledge needed.
 
@@ -15,6 +15,21 @@ Tell it what you do, and the headings, buttons, picture shapes and sample conten
 [Developer](https://baha.is-a.dev/roadfolio/) · [Designer](https://baha.is-a.dev/roadfolio/for/designer/) · [Photographer](https://baha.is-a.dev/roadfolio/for/photographer/) · [Architect](https://baha.is-a.dev/roadfolio/for/architect/) · [Musician](https://baha.is-a.dev/roadfolio/for/musician/) · [Writer](https://baha.is-a.dev/roadfolio/for/writer/) · [Chef](https://baha.is-a.dev/roadfolio/for/chef/) · [Teacher](https://baha.is-a.dev/roadfolio/for/teacher/) · [Maker](https://baha.is-a.dev/roadfolio/for/maker/) · [Consultant](https://baha.is-a.dev/roadfolio/for/consultant/)
 
 Do something else? Use `"profession": "other"` and write your own headings with `"words"`.
+
+## Pick a style
+
+Try every choice live with the **Style** button of the [demo](https://baha.is-a.dev/roadfolio/), then write the ones you like into `portfolio/portfolio.json`:
+
+| Setting | Choices |
+|---|---|
+| `"boxes"` | `sheet` (one ruled sheet), `cards`, `glass`, `outline`, `paper` (light) or `none` |
+| `"font"` | `inter`, `grotesk`, `serif`, `mono`, `rounded` or `display` |
+| `"hover"` | `lift`, `glow`, `zoom` or `none` |
+| `"theme"` | `night`, `sunset`, `forest` or `mono` |
+
+![The same page with cards, glass, outline and paper boxes, each in another font](docs/styles.jpg)
+
+Want your own? Every choice is a few lines in `src/styles/style.css`.
 
 ## Quick start
 
@@ -80,7 +95,7 @@ More settings:
 | `"words"` | Your own headings, such as `{ "projects": "Gardens", "skills": "Seasons" }` |
 | `"pictures"` | The shape of the pictures: `wide`, `photo`, `square` or `tall` |
 | `"phone"`, `"address"` | Shown with your contact details |
-| `"theme"` | `night`, `sunset`, `forest` or `mono` |
+| `"engine"` | The sound of the engine, `true` or `false`. It idles while the car stands and revs with the speed of the page |
 | `"plate"` | The car's number plate: `{ "text": "HELLO 42", "country": "DEV" }` |
 | `"status"` | A line under your intro, such as "Open to work" |
 | `"language"` | `en` or `tr`, or another one you add |
@@ -91,9 +106,9 @@ If something in the file is wrong, the build stops and names the setting to fix.
 
 **GitHub Pages:** in your repository, open Settings > Pages, set Source to **GitHub Actions**, and push. The workflow is already here.
 
-**Cloudflare Pages, Netlify or Vercel:** build command `npm run build`, output folder `dist`, and an environment variable `SITE` with your address, such as `https://ada.dev`.
+**Cloudflare Pages, Netlify or Vercel:** build command `npm run build`, output folder `dist`, and an environment variable `SITE` with your address, such as `https://example.com`.
 
-The profession menu and the **Use it on GitHub** button belong to the demo and disappear once your own name is in the file.
+The menus and the **Use it on GitHub** button belong to the demo. They disappear with the line `"demo": true`; `npm run setup` removes it for you.
 
 Your share picture, favicon, sitemap and search engine data are made from your JSON file.
 
@@ -102,7 +117,8 @@ Your share picture, favicon, sitemap and search engine data are made from your J
 - Your text is plain HTML, so search engines and screen readers get it without the 3D.
 - Visitors who ask their device for less motion get a car that follows the page without gliding, and the page works without WebGL.
 - The picture is fully sharp at rest and adapts in motion, so slower phones stay smooth.
-- The sky, the woods and the road are drawn in code. The only model to download is the car.
+- The trees, the grass and the asphalt are drawn by `scripts/land.mjs`, the engine is made of code, and the only model to download is the car.
+- The engine waits for the first tap, because browsers ask for one, and the button in the header turns it off for good.
 
 Built with [Astro](https://astro.build) and [three.js](https://threejs.org).
 

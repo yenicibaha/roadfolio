@@ -20,7 +20,7 @@
     { "name": "Mended", "url": "https://example.com", "text": "Broken pieces, repaired with gold-coloured seams.", "details": "One of a kind" }
   ],
   "jobs": [
-    { "company": "Ada Park Ceramics", "role": "Founder", "from": "2020", "text": "A studio, a shop window and a gas kiln." },
+    { "company": "Studio Ceramics", "role": "Founder", "from": "2020", "text": "A studio, a shop window and a gas kiln." },
     { "company": "Kiln House", "role": "Apprentice", "from": "2017", "to": "2020", "text": "Threw four thousand bowls and kept one." }
   ],
   "education": [

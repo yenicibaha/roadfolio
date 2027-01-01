@@ -4,17 +4,19 @@ import raw from "../../portfolio/portfolio.json";
 import { cover } from "./cover";
 import { LABELS, labelsFor, placeOf, type Labels } from "./labels";
 import { PROFESSIONS } from "./professions.mjs";
+import { BOXES, FONTS, HOVERS, THEMES } from "./styles.mjs";
 
 const SHAPES = ["wide", "photo", "square", "tall"] as const;
+const one = <T extends object>(o: T) => z.enum(Object.keys(o) as [Extract<keyof T, string>, ...Extract<keyof T, string>[]]);
 const text = z.string(), maybe = z.string().optional(), ids = PROFESSIONS.map((p) => p.id);
 const schema = z.object({
-  $schema: maybe,
+  $schema: maybe, demo: z.boolean().default(false),
   profession: text.refine((v) => ids.includes(v), `pick one of: ${ids.join(", ")}`).default("developer"),
   words: z.record(text, text).refine((w) => Object.keys(w).every((k) => LABELS.includes(k)), `you can change: ${LABELS.join(", ")}`).default({}),
   name: text.min(1), role: text, intro: text, status: maybe, about: maybe,
   email: maybe, phone: maybe, address: maybe, github: maybe, cv: maybe, links: z.array(z.object({ label: text, url: text })).default([]),
-  language: text.default("en"), theme: z.enum(["night", "sunset", "forest", "mono"]).default("night"), pictures: z.enum(SHAPES).optional(),
-  plate: z.object({ text, country: maybe }).default({ text: "HELLO" }), music: z.boolean().default(true),
+  language: text.default("en"), theme: one(THEMES).default("night"), font: one(FONTS).default("inter"), boxes: one(BOXES).default("sheet"), hover: one(HOVERS).default("lift"), pictures: z.enum(SHAPES).optional(),
+  plate: z.object({ text, country: maybe }).default({ text: "HELLO" }), music: z.boolean().default(true), engine: z.boolean().default(true),
   projects: z.array(z.object({ name: text, text, short: maybe, details: maybe, tech: maybe, image: maybe, url: maybe, live: maybe, button: maybe, liveLabel: maybe, code: maybe })).min(1),
   more: z.array(z.object({ name: text, url: maybe, text: text.default(""), details: maybe, tech: maybe, year: z.union([z.number(), text]).optional() })).default([]),
   jobs: z.array(z.object({ company: text, url: maybe, role: text, from: text, to: maybe, text: text.default("") })).default([]),
@@ -46,11 +48,11 @@ function read(given: object, file: string) {
   return { site, t, shape, projects, github, more: site.more.map((m) => ({ ...m, details: m.details ?? m.tech })) };
 }
 
-/** The sample person is still in the file: the page is the demo, with a page for every profession. */
-export const demo = raw.name === "Ada Park";
+/** "demo": true shows the style menu and a page for every profession. Yours does not need it. */
+export const demo = (raw as { demo?: boolean }).demo === true;
 const examples = import.meta.glob<{ default: object }>("../../portfolio/examples/*.json", { eager: true });
 const own = read(raw, "portfolio/portfolio.json"), samples = new Map<string, ReturnType<typeof read>>();
-if (demo) for (const [path, file] of Object.entries(examples)) samples.set(/(\w+)\.json$/.exec(path)![1], read({ ...raw, github: undefined, repos: undefined, ...file.default }, path.slice(6)));
+if (demo) for (const [path, file] of Object.entries(examples)) samples.set(/(\w+)\.json$/.exec(path)![1], read({ ...raw, github: undefined, cv: undefined, about: undefined, repos: undefined, more: undefined, status: undefined, ...file.default }, path.slice(6)));
 /** Every page asks for its content here. Yours is always the same; the demo has another one under /for/<profession>/. */
 export const open = (url: URL) => samples.get(/\/for\/(\w+)/.exec(url.pathname)?.[1] ?? "") ?? own;
 export const trades = [...samples.keys()];

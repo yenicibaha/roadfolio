@@ -9,4 +9,8 @@ These files are not covered by the MIT license of the code.
 
 CC BY asks for a visible credit. The small line under the contact links is that credit; keep it while you use the model.
 
+The demo shows the work of [Baha Yenici](https://baha.is-a.dev). The pictures in `portfolio/images` and the words in `portfolio/portfolio.json` are not part of the license: replace them with your own.
+
+The fonts come from [Fontsource](https://fontsource.org) and are licensed under the SIL Open Font License 1.1.
+
 The landscape and everything else in this repository are MIT.

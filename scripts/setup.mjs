@@ -3,6 +3,7 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { PROFESSIONS } from "../src/lib/professions.mjs";
+import { BOXES, FONTS, HOVERS, THEMES } from "../src/lib/styles.mjs";
 
 const FILE = new URL("../portfolio/portfolio.json", import.meta.url), lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
 async function ask(question, fallback = "") {
@@ -25,13 +26,13 @@ try {
   for (let link; (link = await ask("A link, such as Instagram or LinkedIn (Enter when done)")); ) {
     try { const url = web(link); if (!new URL(url).hostname.includes(".")) throw 0; const host = new URL(url).hostname.replace(/^www\./, "").split(".")[0]; links.push({ label: await ask("  Its label", { linkedin: "LinkedIn", youtube: "YouTube", x: "X" }[host] ?? host[0].toUpperCase() + host.slice(1)), url }); } catch { console.log("  That is not a link."); }
   }
-  const language = (await ask("Language of the page, en or tr", "en")).toLowerCase(), theme = await ask("Colours: night, sunset, forest or mono", like.theme ?? "night"), what = (job[language] ?? job.en).projects;
+  const language = (await ask("Language of the page, en or tr", "en")).toLowerCase(), theme = await ask("Colours: night, sunset, forest or mono", like.theme ?? "night"), font = (await ask(`Font: ${Object.keys(FONTS).join(", ")}`, "inter")).toLowerCase(), boxes = (await ask(`Boxes: ${Object.keys(BOXES).join(", ")}`, "sheet")).toLowerCase(), hover = (await ask(`Hover effect: ${Object.keys(HOVERS).join(", ")}`, "lift")).toLowerCase(), what = (job[language] ?? job.en).projects;
   console.log(`\nNow the section “${what}”, the best one first.`);
   const projects = [];
   for (let title; (title = await ask("Title (Enter when done)")); ) { const text = await ask("  In one sentence", title), details = await ask("  Details, such as the year, the size or what you used"), link = await ask("  Link"); projects.push(filled({ name: title, text, details, url: link && web(link) })); }
-  const old = JSON.parse(await readFile(FILE, "utf8")), kept = old.name !== "Ada Park" && !projects.length ? old.projects : undefined; // never throws your own work away
+  const old = JSON.parse(await readFile(FILE, "utf8")), kept = !old.demo && !projects.length ? old.projects : undefined; // never throws your own work away
   const next = {
-    profession: job.id, name, role, intro: intro || role, ...filled({ status, email, phone, github }), links, language, theme: ["night", "sunset", "forest", "mono"].includes(theme) ? theme : "night", plate: { text: name.split(" ")[0].toUpperCase().slice(0, 9) }, music: old.music ?? true,
+    profession: job.id, name, role, intro: intro || role, ...filled({ status, email, phone, github }), links, language, theme: theme in THEMES ? theme : "night", font: font in FONTS ? font : "inter", boxes: boxes in BOXES ? boxes : "sheet", hover: hover in HOVERS ? hover : "lift", plate: { text: name.split(" ")[0].toUpperCase().slice(0, 9) }, music: old.music ?? true, engine: old.engine ?? true,
     projects: projects.length ? projects : kept ?? like.projects ?? old.projects, more: [], jobs: [], education: [], skills: [], extra: [],
   };
   await copyFile(FILE, new URL("../portfolio/portfolio.backup.json", import.meta.url));

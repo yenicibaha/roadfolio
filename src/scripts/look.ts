@@ -1,0 +1,27 @@
+import { AdditiveBlending, HalfFloatType, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Camera, type WebGLRenderer } from "three";
+
+/** Draws in high dynamic range, lets bright things bleed a little as they do in a lens, and tones the picture for the screen. */
+export function createLook(renderer: WebGLRenderer) {
+  const full = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }), steps = Array.from({ length: 5 }, () => new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false }));
+  const flat = new Scene(), eye = new OrthographicCamera(-1, 1, 1, -1, 0, 1), sheet = new Mesh(new PlaneGeometry(2, 2)); sheet.frustumCulled = false; flat.add(sheet);
+  const make = (fragmentShader: string, more: object = {}) => new ShaderMaterial({ uniforms: { map: { value: null }, glow: { value: null }, px: { value: new Vector2() }, time: { value: 0 }, first: { value: 0 } }, vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader, depthTest: false, depthWrite: false, blending: NoBlending, ...more });
+  const down = make(`uniform sampler2D map; uniform vec2 px; uniform float first; varying vec2 u;
+    vec3 get(vec2 o){ vec3 c = min(texture2D(map, u + o*px).rgb, 24.); float l = max(c.r, max(c.g, c.b)); return first > .5 ? c*smoothstep(.9, 1.9, l)/(1. + l*.12) : c; }
+    void main(){ gl_FragColor = vec4(get(vec2(0.))*.25 + (get(vec2(-1.)) + get(vec2(1.)) + get(vec2(-1.,1.)) + get(vec2(1.,-1.)))*.1875, 1.); }`);
+  const up = make(`uniform sampler2D map; uniform vec2 px; varying vec2 u; vec3 get(float x, float y){ return texture2D(map, u + vec2(x, y)*px).rgb; }
+    void main(){ gl_FragColor = vec4((get(0.,0.)*4. + (get(-1.,0.) + get(1.,0.) + get(0.,-1.) + get(0.,1.))*2. + get(-1.,-1.) + get(1.,1.) + get(-1.,1.) + get(1.,-1.))/16.*.85, 1.); }`, { blending: AdditiveBlending });
+  const last = make(`uniform sampler2D map, glow; uniform float time; varying vec2 u;
+    void main(){ vec3 c = texture2D(map, u).rgb + texture2D(glow, u).rgb*.3; vec2 q = u - .5; c *= 1. - dot(q, q)*.3;
+      float top = max(c.r, max(c.g, c.b)), knee = .78; if (top > knee) { float t = 1. - (1. - knee)*(1. - knee)/(top + 1. - 2.*knee); c *= t/top; c = mix(c, vec3(t), 1. - 1./(.16*(top - t) + 1.)); }
+      c = mix(c*12.92, 1.055*pow(max(c, 0.), vec3(1./2.4)) - .055, step(.0031308, c)); gl_FragColor = vec4(c + (fract(sin(dot(gl_FragCoord.xy + time, vec2(12.9898, 78.233)))*43758.5453) - .5)/255., 1.); }`);
+  const pass = (m: ShaderMaterial, to: WebGLRenderTarget | null) => { sheet.material = m; renderer.setRenderTarget(to); renderer.render(flat, eye); };
+  return {
+    size(w: number, h: number) { full.setSize(w, h); steps.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); },
+    draw(scene: Scene, camera: Camera, time: number) {
+      renderer.setRenderTarget(full); renderer.render(scene, camera);
+      let from = full; steps.forEach((t, i) => { down.uniforms.map.value = from.texture; down.uniforms.px.value.set(0.75 / t.width, 0.75 / t.height); down.uniforms.first.value = i ? 0 : 1; pass(down, t); from = t; });
+      renderer.autoClear = false; for (let i = steps.length - 1; i > 0; i--) { up.uniforms.map.value = steps[i].texture; up.uniforms.px.value.set(1 / steps[i].width, 1 / steps[i].height); pass(up, steps[i - 1]); } renderer.autoClear = true;
+      last.uniforms.map.value = full.texture; last.uniforms.glow.value = steps[0].texture; last.uniforms.time.value = time % 7; pass(last, null);
+    },
+  };
+}
