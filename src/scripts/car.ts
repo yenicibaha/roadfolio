@@ -49,9 +49,9 @@ export function createCar(files: CarFiles, renderer: WebGLRenderer, look: Look, 
   return {
     root,
     /** `way` in car widths since the start; `push` is how hard it goes, -1 to 1. It squats a little, and never quite stands still while it drives. */
-    move(way: number, push: number, away: number, camera: Camera) { car.rotation.x = push * 0.012; car.position.y = Math.sin(way * 1.9) * 0.004 * Math.min(1, Math.abs(push) * 3); const on = 1 - 0.55 * Math.min(1, Math.abs(push) * 2); 
-      // The glow of a lamp is only seen from its own side.
-      root.worldToLocal(eye.copy(camera.position)).normalize(); for (const o of halos) { const back = o.position.z > 0, k = Math.max(0, Math.min(1, (back ? eye.z : -eye.z) * 1.8 - 0.25)); o.material.opacity = k * (back ? 0.25 + on * 0.6 : 0.9); o.scale.setScalar((back ? 0.5 : 0.72) * Math.max(1, away * 0.028)); }
+    move(way: number, push: number, away: number, camera: Camera, seen = 1) { car.rotation.x = push * 0.012; car.position.y = Math.sin(way * 1.9) * 0.004 * Math.min(1, Math.abs(push) * 3); const on = 1 - 0.55 * Math.min(1, Math.abs(push) * 2); 
+      // The glow of a lamp is only seen from its own side, and not through a hill: `seen` is 0 behind one.
+      root.worldToLocal(eye.copy(camera.position)).normalize(); for (const o of halos) { const back = o.position.z > 0, k = Math.max(0, Math.min(1, (back ? eye.z : -eye.z) * 1.8 - 0.25)); o.material.opacity = seen * k * (back ? 0.25 + on * 0.6 : 0.9); o.scale.setScalar((back ? 0.5 : 0.72) * Math.max(1, away * 0.028)); }
       for (const l of lenses) l.color.setRGB(4.2, 0.16, 0.07).multiplyScalar(0.35 + on); },
   };
 }
