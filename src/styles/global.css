@@ -30,7 +30,7 @@ html {
 }
 body { color: var(--text); font: 400 17px/1.6 var(--font); padding: 32px 24px 40px; }
 main, .top { max-width: 960px; margin: 0 auto; }
-.top, section { background: var(--sheet); border: 1px solid var(--line); }
+.top > *, section { background: var(--sheet); border: 1px solid var(--line); }
 /* Boxes with an open stretch between them: the road behind shows there. */
 section { border-top: 0; }
 #projects, #more, #experience, .extra, #contact { margin-top: var(--gap); border-top: 1px solid var(--line); }
@@ -38,7 +38,9 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
-.top { display: flex; justify-content: space-between; }
+.top { display: flex; }
+.top nav { flex: 1; }
+.top .sounds { margin-left: -1px; } .top .sounds:not(:has(> :not([hidden]))) { display: none; }
 .top nav, .top div { display: flex; }
 .top .engine { display: flex; align-items: center; } .top .engine[hidden], .engine .wave, .engine[aria-pressed="true"] .off { display: none; } .engine[aria-pressed="true"] .wave { display: inline; }
 .top a { display: flex; align-items: center; height: 56px; padding: 0 var(--pad); text-decoration: none; border-right: 1px solid var(--line); }
@@ -173,3 +175,26 @@ h3 { font-size: 18px; line-height: 1.4; }
 html:not(.drive) .down .keys { display: none; }
 @media not all and (hover: hover) { .down .keys { display: none; } }
 @media (prefers-reduced-motion: reduce) { .down svg { animation: none; } .down .keys { display: none; } }
+
+/* On the road the bar stays in sight. It goes off like an old television when you drive into another part, and comes on again at the start. */
+.drive { scroll-padding-top: 84px; }
+.drive .stage { scroll-margin-top: -100px; }
+.drive .top { position: sticky; z-index: 4; top: 12px; pointer-events: none; }
+.drive .top > * { pointer-events: auto; }
+.drive .top nav { position: relative; }
+.drive .top nav::before { content: ""; position: absolute; z-index: 1; inset: 0; background: #f2f6ff; opacity: 0; pointer-events: none; }
+.drive .top.off nav { visibility: hidden; pointer-events: none; }
+.drive .top.moves.off nav { animation: tube-off 0.95s both; }
+.drive .top.moves.off nav::before { animation: tube-white 0.95s both; }
+.drive .top.moves.on nav { animation: tube-on 0.5s both; }
+.drive .top.moves.on nav::before { animation: tube-white 0.5s reverse both; }
+@keyframes tube-off {
+  0% { visibility: visible; transform: none; filter: none; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4); }
+  8% { transform: scale(1.012, 1.06); filter: brightness(1.7); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  38% { transform: scale(1, 0.045); filter: brightness(3); }
+  52% { transform: scale(0.97, 0.03); filter: brightness(3); animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1); }
+  92% { visibility: visible; transform: scale(0.006, 0.05); filter: brightness(3); }
+  100% { visibility: hidden; transform: scale(0, 0); }
+}
+@keyframes tube-on { 0% { transform: scale(0.01, 0.04); filter: brightness(3); } 45% { transform: scale(1, 0.04); filter: brightness(3); } 85% { transform: scale(1, 1.05); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
+@keyframes tube-white { 0%, 8% { opacity: 0; } 36%, 100% { opacity: 1; } }

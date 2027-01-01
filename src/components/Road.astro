@@ -11,6 +11,7 @@ const { site } = open(Astro.url);
 <canvas class="road" aria-hidden="true" data-car={JSON.stringify({ model, skin, land, plate: site.plate })}></canvas>
 
 <script>
+  import { createBar } from "../scripts/bar";
   import { createEngine } from "../scripts/engine";
   import { createPedal } from "../scripts/pedal";
   import { createSteer } from "../scripts/steer";
@@ -32,6 +33,12 @@ const { site } = open(Astro.url);
       });
       addEventListener("resize", () => { if (innerWidth !== wide || matchMedia("(hover: hover)").matches) { wide = innerWidth; road.resize(); } });
       new ResizeObserver(() => road.measure()).observe(document.querySelector("main")!);
+      // The parts are the ones in the bar.
+      const top = document.querySelector<HTMLElement>(".top")!, links = [...top.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]')], parts = links.map((a) => document.querySelector(a.hash)!);
+      let off = false, first = true; const bar = createBar(links, () => parts.reduce((k, el, i) => { const y = el.getBoundingClientRect().top; return y < innerHeight * 0.5 && (k < 0 || y > parts[k].getBoundingClientRect().top) ? i : k; }, -1), (now) => {
+        if (now !== off) { off = now; top.classList.toggle("moves", !first && !still); top.classList.toggle("off", off); top.classList.toggle("on", !off); if (off && top.querySelector("nav")!.contains(document.activeElement)) (document.activeElement as HTMLElement).blur(); } first = false;
+      });
+      addEventListener("scroll", bar, { passive: true }); bar();
       canvas.classList.add("ready"); if (key) engine = createEngine(key); for (const a of document.querySelectorAll('a[href^="#"]:not(.again)')) a.addEventListener("click", () => engine?.skip()); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
       if (location.hostname === "localhost" || location.hostname === "127.0.0.1") Object.assign(window, { road, engine });
     } catch (e) { root.classList.remove("drive"); if (location.hostname === "localhost") console.error(e); } // Without WebGL the page stays a plain one.
