@@ -14,7 +14,7 @@ const { site } = open(Astro.url), { profession } = site, styles = [["boxes", "Bo
   <label class="job"><span>Made for a</span>
     <select>{PROFESSIONS.filter((p) => p.id === "developer" || trades.includes(p.id)).map((p) => <option value={at(p.id === "developer" ? "/" : `/for/${p.id}/`)} selected={p.id === profession}>{p.name}</option>)}</select>
   </label>
-  <a class="use" href="https://github.com/yenicibaha/roadfolio">Use it on GitHub</a>
+  <a class="use" href="https://github.com/yenicibaha/roadfolio" target="_blank" rel="noopener">Use it on GitHub</a>
 </div>
 
 <script>

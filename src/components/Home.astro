@@ -33,8 +33,8 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
       {site.status && <p><strong>{site.status}</strong></p>}
       {sample && <p class="muted">Everything on this page is sample text, to show the template for this profession.</p>}
       <p class="links">
-        {site.cv && <a href={at(site.cv)}>{t.cv}</a>}
-        {github && <a href={github}>GitHub</a>}
+        {site.cv && <a href={at(site.cv)} target="_blank" rel="noopener">{t.cv}</a>}
+        {github && <a href={github} target="_blank" rel="noopener">GitHub</a>}
       </p>
       <p class="down" aria-hidden="true"><span>{t.down}<span class="keys"> {t.downKeys}</span></span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" /></svg></p>
     </section>
@@ -44,7 +44,7 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
       <div class:list={["posters", shape]}>
         {projects.map((p, i) => (
           <article>
-            <a class="poster" href={p.url ?? p.code} tabindex="-1">
+            <a class="poster" href={p.url ?? p.code} target="_blank" rel="noopener" tabindex="-1">
               {p.picture
                 ? <img src={p.picture.src} width={p.picture.width} height={p.picture.height} alt={p.name} decoding="async" loading={i < 2 ? "eager" : "lazy"} />
                 : <img src={p.cover} alt="" loading={i < 2 ? "eager" : "lazy"} />}
@@ -54,8 +54,8 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
               <p>{p.text}</p>
               {p.details && <p class="muted">{p.details}</p>}
               <p class="links">
-                {p.url && <a href={p.url} aria-label={`${p.name}: ${p.button}`}>{p.button}</a>}
-                {p.code && <a href={p.code} aria-label={`${p.name}: ${t.code}`}>{t.code}</a>}
+                {p.url && <a href={p.url} target="_blank" rel="noopener" aria-label={`${p.name}: ${p.button}`}>{p.button}</a>}
+                {p.code && <a href={p.code} target="_blank" rel="noopener" aria-label={`${p.name}: ${t.code}`}>{t.code}</a>}
               </p>
             </div>
           </article>
@@ -69,13 +69,13 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
         <ul class="repos">
           {more.map((r) => (
             <li>
-              <h3>{r.url ? <a href={at(r.url)}>{r.name}</a> : r.name}</h3>
+              <h3>{r.url ? <a href={at(r.url)} target="_blank" rel="noopener">{r.name}</a> : r.name}</h3>
               <p>{r.text}</p>
               <p class="muted">{[r.year, r.details].filter(Boolean).join(" · ")}</p>
             </li>
           ))}
         </ul>
-        {github && site.profession === "developer" && <p class="cell"><a href={`${github}?tab=repositories`}>{t.allRepos}</a></p>}
+        {github && site.profession === "developer" && <p class="cell"><a href={`${github}?tab=repositories`} target="_blank" rel="noopener">{t.allRepos}</a></p>}
       </section>
     )}
 
@@ -86,7 +86,7 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
           <article class="row">
             <p class="muted">{j.from} – {j.to ?? t.present}</p>
             <div>
-              <h3>{j.role}, {j.url ? <a href={j.url}>{j.company}</a> : j.company}</h3>
+              <h3>{j.role}, {j.url ? <a href={j.url} target="_blank" rel="noopener">{j.company}</a> : j.company}</h3>
               <p>{j.text}</p>
             </div>
           </article>
@@ -108,7 +108,7 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
         <h2>{x.title}</h2>
         {x.text && <p class="cell">{x.text}</p>}
         {x.items.map((e) => (
-          <div class:list={["row", { plain: !e.note }]}>{e.note && <p class="muted">{e.note}</p>}<div><h3>{e.url ? <a href={at(e.url)}>{e.title}</a> : e.title}</h3>{e.text && <p>{e.text}</p>}</div></div>
+          <div class:list={["row", { plain: !e.note }]}>{e.note && <p class="muted">{e.note}</p>}<div><h3>{e.url ? <a href={at(e.url)} target="_blank" rel="noopener">{e.title}</a> : e.title}</h3>{e.text && <p>{e.text}</p>}</div></div>
         ))}
       </section>
     ))}
@@ -134,13 +134,13 @@ const music = site.music && Object.values(import.meta.glob<string>("../assets/mu
       <ul class="contact">
         {site.email && <li><CopyEmail /></li>}
         {site.phone && <li><a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a></li>}
-        {github && <li><a href={github}>GitHub</a></li>}
-        {site.links.map((l) => <li><a href={at(l.url)}>{l.label}</a></li>)}
+        {github && <li><a href={github} target="_blank" rel="noopener">GitHub</a></li>}
+        {site.links.map((l) => <li><a href={at(l.url)} target="_blank" rel="noopener">{l.label}</a></li>)}
       </ul>
       {site.address && <p class="cell address">{site.address}</p>}
     </section>
   </main>
-  <footer class="away"><a class="again" href="#"><svg viewBox="0 0 48 41" width="46" height="39" aria-hidden="true"><path d="M5 17v6l19 17v-7z" fill="#b9770a" /><path d="M43 17v6L24 40v-7z" fill="#8f5805" /><path d="M19.5 2h9L32 17h11L24 33 5 17h11z" fill="#ffc93c" /></svg>{t.again}</a><p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p></footer>
+  <footer class="away"><a class="again" href="#"><svg viewBox="0 0 48 41" width="46" height="39" aria-hidden="true"><path d="M5 17v6l19 17v-7z" fill="#b9770a" /><path d="M43 17v6L24 40v-7z" fill="#8f5805" /><path d="M19.5 2h9L32 17h11L24 33 5 17h11z" fill="#ffc93c" /></svg>{t.again}</a><p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio" target="_blank" rel="noopener">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a" target="_blank" rel="noopener">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>, {t.adapted}</p></footer>
   {demo && <Trades />}
 </Layout>
 
