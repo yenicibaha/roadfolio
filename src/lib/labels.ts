@@ -4,13 +4,13 @@ import { PROFESSIONS } from "./professions.mjs";
 const en = {
   projects: "Work", more: "More work", skills: "Skills", open: "Open", // these four come from the profession
   experience: "Experience", education: "Education", about: "About", contact: "Contact", code: "Code", allRepos: "All repositories", cv: "Download CV", present: "Present",
-  music: "Music", engine: "Engine sound", engineOn: "Turn the engine sound on", engineOff: "Turn the engine sound off", copyEmail: "Copy my email", copied: "Email copied", adapted: "adapted", notFound: "Page not found", home: "Go to the home page",
+  music: "Music", engine: "Engine sound", engineOn: "Turn the engine sound on", engineOff: "Turn the engine sound off", copyEmail: "Copy my email", copied: "Email copied", adapted: "adapted", notFound: "Page not found", home: "Go to the home page", again: "Back to the start",
 };
 export type Labels = typeof en;
 const tr: Labels = {
   projects: "İşler", more: "Diğer işler", skills: "Yetenekler", open: "Aç",
   experience: "Deneyim", education: "Eğitim", about: "Hakkımda", contact: "İletişim", code: "Kod", allRepos: "Bütün depolar", cv: "CV'yi indir", present: "Bugün",
-  music: "Müzik", engine: "Motor sesi", engineOn: "Motor sesini aç", engineOff: "Motor sesini kapat", copyEmail: "E-postamı kopyala", copied: "E-posta kopyalandı", adapted: "uyarlandı", notFound: "Sayfa bulunamadı", home: "Ana sayfaya git",
+  music: "Müzik", engine: "Motor sesi", engineOn: "Motor sesini aç", engineOff: "Motor sesini kapat", copyEmail: "E-postamı kopyala", copied: "E-posta kopyalandı", adapted: "uyarlandı", notFound: "Sayfa bulunamadı", home: "Ana sayfaya git", again: "Başa sar",
 };
 const languages: Record<string, Labels> = { en, tr };
 export const LABELS = Object.keys(en);

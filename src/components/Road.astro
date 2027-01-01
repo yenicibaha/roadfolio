@@ -21,7 +21,15 @@ const { site } = open(Astro.url);
       const { createRoad } = await import("../scripts/road");
       root.classList.add("drive"); // the open stretches get their room before anything is measured
       const road = await createRoad(canvas, still, JSON.parse(canvas.dataset.car!), around, (v, dt, near) => engine?.drive(v, dt, near)); let wide = innerWidth;
-      addEventListener("scroll", () => road.drive(scrollY), { passive: true }); if (!still) createPedal({ top: () => 1500 });
+      addEventListener("scroll", () => road.drive(scrollY), { passive: true }); const pedal = still ? undefined : createPedal({ top: () => 1500, onStart: () => cancelAnimationFrame(rewind) });
+      // The button at the very end: the whole way back in a few seconds. Any touch of the page takes over.
+      const away = document.querySelector<HTMLElement>(".away")!, last = () => away.classList.toggle("end", root.scrollHeight - innerHeight - scrollY < 60); let rewind = 0;
+      addEventListener("scroll", last, { passive: true }); last();
+      for (const n of ["wheel", "touchstart"]) addEventListener(n, () => cancelAnimationFrame(rewind), { passive: true });
+      if (!still) away.querySelector(".again")!.addEventListener("click", (e) => {
+        e.preventDefault(); pedal!.stop(); cancelAnimationFrame(rewind); const from = scrollY, long = Math.min(7, 2.5 + from / 5000) * 1000; let start = 0;
+        const go = (now: number) => { start ||= now; const t = Math.min(1, (now - start) / long), k = t * t * t * (t * (t * 6 - 15) + 10); scrollTo({ top: from * (1 - k), behavior: "instant" }); if (t < 1) rewind = requestAnimationFrame(go); }; rewind = requestAnimationFrame(go);
+      });
       addEventListener("resize", () => { if (innerWidth !== wide || matchMedia("(hover: hover)").matches) { wide = innerWidth; road.resize(); } });
       new ResizeObserver(() => road.measure()).observe(document.querySelector("main")!);
       canvas.classList.add("ready"); if (key) engine = createEngine(key); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();

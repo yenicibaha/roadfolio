@@ -130,9 +130,15 @@ h3 { font-size: 18px; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .credit { padding: 4px 10px; font-size: 9px; color: rgb(214 219 240 / 0.62); }
 /* After the contact the camera stays and the car drives off. */
-.drive .away { display: flex; align-items: flex-end; justify-content: center; height: 170vh; height: 170svh; }
+.drive .away { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 170vh; height: 170svh; }
 .away { max-width: 960px; margin: 0 auto; text-align: center; }
 .credit a { color: inherit; text-decoration: none; }
+/* Waits at the very end and drives back to the beginning. */
+.again { display: inline-flex; align-items: center; gap: 10px; margin: 24px 0; padding: 13px 22px; background: rgb(6 8 22 / 0.86); border: 1px solid rgb(255 255 255 / 0.4); color: #fff; font-weight: 600; text-decoration: none; transition: opacity 0.5s, transform 0.5s, visibility 0.5s, background 0.2s, color 0.2s; }
+.again:hover { background: #fff; color: #0b0d1a; }
+.drive .again { margin-bottom: 8vh; }
+.drive .away .credit { margin-bottom: 56px; }
+.drive .away:not(.end) .again { opacity: 0; visibility: hidden; transform: translateY(12px); }
 
 /* The skills: a plain list, until the car stops there and the camera walks around it. */
 .stage { border-top: 0; }
