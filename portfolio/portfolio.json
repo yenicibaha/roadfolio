@@ -1,4 +1,5 @@
 {
+  "profession": "developer",
   "name": "Ada Park",
   "role": "Full-stack developer",
   "intro": "I build small, fast tools for people who would rather be doing something else.",
@@ -12,17 +13,17 @@
   "plate": { "text": "HELLO 42", "country": "DEV" },
   "music": true,
   "projects": [
-    { "name": "Tidepool", "text": "A shared calendar that finds the hour everyone is free, without a single email.", "short": "Finds the hour everyone is free", "tech": "TypeScript, React, PostgreSQL", "live": "https://example.com", "code": "https://github.com/octocat/Hello-World" },
-    { "name": "Night Bus", "text": "Live departures for the last ride home, readable at arm's length in the rain.", "short": "Live times for the last ride home", "tech": "Flutter, Firebase", "live": "https://example.com", "liveLabel": "App Store" },
-    { "name": "Paper Kite", "text": "A one-button flying game where the wind follows the music.", "short": "A flying game steered by music", "tech": "Unity, C#", "live": "https://example.com", "liveLabel": "Play" },
-    { "name": "Loupe", "text": "A command line tool that explains what a slow SQL query is waiting for.", "short": "Explains slow SQL queries", "tech": "Rust", "code": "https://github.com/octocat/Hello-World" },
-    { "name": "Greenhouse", "text": "Sensors, charts and one honest alarm for people who forget their plants.", "short": "One honest alarm for your plants", "tech": "Python, MQTT, Raspberry Pi", "code": "https://github.com/octocat/Hello-World" },
-    { "name": "Marginalia", "text": "Notes that stay attached to the sentence they were written about.", "short": "Notes that stay with the sentence", "tech": "Svelte, SQLite", "live": "https://example.com" }
+    { "name": "Tidepool", "text": "A shared calendar that finds the hour everyone is free, without a single email.", "short": "Finds the hour everyone is free", "details": "TypeScript, React, PostgreSQL", "url": "https://example.com", "code": "https://github.com/octocat/Hello-World" },
+    { "name": "Night Bus", "text": "Live departures for the last ride home, readable at arm's length in the rain.", "short": "Live times for the last ride home", "details": "Flutter, Firebase", "url": "https://example.com", "button": "App Store" },
+    { "name": "Paper Kite", "text": "A one-button flying game where the wind follows the music.", "short": "A flying game steered by music", "details": "Unity, C#", "url": "https://example.com", "button": "Play" },
+    { "name": "Loupe", "text": "A command line tool that explains what a slow SQL query is waiting for.", "short": "Explains slow SQL queries", "details": "Rust", "code": "https://github.com/octocat/Hello-World" },
+    { "name": "Greenhouse", "text": "Sensors, charts and one honest alarm for people who forget their plants.", "short": "One honest alarm for your plants", "details": "Python, MQTT, Raspberry Pi", "code": "https://github.com/octocat/Hello-World" },
+    { "name": "Marginalia", "text": "Notes that stay attached to the sentence they were written about.", "short": "Notes that stay with the sentence", "details": "Svelte, SQLite", "url": "https://example.com" }
   ],
-  "repos": [
-    { "name": "dotfiles", "url": "https://github.com/octocat/Hello-World", "text": "The setup behind everything else", "tech": "Shell", "year": 2026 },
-    { "name": "tiny-router", "url": "https://github.com/octocat/Hello-World", "text": "Client-side routing in under a kilobyte", "tech": "TypeScript", "year": 2025 },
-    { "name": "advent", "url": "https://github.com/octocat/Hello-World", "text": "Puzzle solutions, mostly on time", "tech": "Python", "year": 2024 }
+  "more": [
+    { "name": "dotfiles", "url": "https://github.com/octocat/Hello-World", "text": "The setup behind everything else", "details": "Shell", "year": 2026 },
+    { "name": "tiny-router", "url": "https://github.com/octocat/Hello-World", "text": "Client-side routing in under a kilobyte", "details": "TypeScript", "year": 2025 },
+    { "name": "advent", "url": "https://github.com/octocat/Hello-World", "text": "Puzzle solutions, mostly on time", "details": "Python", "year": 2024 }
   ],
   "jobs": [
     { "company": "Northlight", "role": "Software developer", "from": "2024", "text": "Own the booking service and the two apps that depend on it." },

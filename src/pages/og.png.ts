@@ -1,5 +1,6 @@
 import sharp from "sharp";
-import { site } from "../lib/portfolio";
+import { open } from "../lib/portfolio";
+const { site } = open(new URL("https://x.dev/"));
 
 /** The picture shown when somebody shares the site. */
 const safe = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

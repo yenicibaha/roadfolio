@@ -1,0 +1,8 @@
+---
+// The demo's page for every profession. Your own site has none of these.
+import Home from "../../components/Home.astro";
+import { trades } from "../../lib/portfolio";
+export const getStaticPaths = () => trades.map((profession) => ({ params: { profession } }));
+---
+
+<Home />

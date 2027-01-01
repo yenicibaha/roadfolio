@@ -1,0 +1,38 @@
+{
+  "profession": "designer",
+  "role": "Brand and product designer",
+  "intro": "I give young companies a face, a voice and a product people understand at first sight.",
+  "status": "Taking projects from March",
+  "theme": "sunset",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "Halva", "text": "A full identity for a third-generation sweet shop, from the sign to the sticky paper.", "short": "A sweet shop's new face", "details": "Identity, packaging", "url": "https://example.com", "button": "Behance" },
+    { "name": "Tram 9", "text": "Signs and maps that got a whole district to the right platform.", "short": "Signs for a tram line", "details": "Wayfinding, print", "url": "https://example.com" },
+    { "name": "Quiet Bank", "text": "A banking app redesigned around the three things people open it for.", "short": "Banking in three taps", "details": "Product design, research", "url": "https://example.com" },
+    { "name": "Salt Festival", "text": "Posters, tickets and a stage for ten nights of music by the sea.", "short": "Ten nights by the sea", "details": "Art direction, motion", "url": "https://example.com", "button": "Behance" },
+    { "name": "Mono Grotesk", "text": "A typeface with a straight back and warm corners, in nine weights.", "short": "A typeface with warm corners", "details": "Type design", "url": "https://example.com", "button": "Try it" },
+    { "name": "Kiosk", "text": "A design system that lets four teams ship one product.", "short": "One system, four teams", "details": "Design systems, Figma", "url": "https://example.com" }
+  ],
+  "more": [
+    { "name": "Lighthouse", "url": "https://example.com", "text": "A children's museum guide that folds into a lighthouse.", "details": "Editorial, paper" },
+    { "name": "Still", "url": "https://example.com", "text": "Labels for a winery that prints the weather of each harvest.", "details": "Packaging" },
+    { "name": "Ninety Days", "url": "https://example.com", "text": "One poster a day for three months, all from two colours.", "details": "Posters, self-initiated" }
+  ],
+  "jobs": [
+    { "company": "Studio Fern", "role": "Senior designer", "from": "2023", "text": "Lead identity work for culture and food clients." },
+    { "company": "Northlight", "role": "Product designer", "from": "2020", "to": "2023", "text": "Designed the booking app and the system behind it." }
+  ],
+  "education": [
+    { "school": "Academy of Fine Arts", "text": "BA Graphic Design", "dates": "2016 – 2020" }
+  ],
+  "skills": [
+    ["Brand", "Identity, packaging, art direction"],
+    ["Product", "Research, prototypes, design systems"],
+    ["Type", "Lettering, typefaces, layout"],
+    ["Tools", "Figma, Glyphs, After Effects"]
+  ],
+  "extra": [
+    { "title": "Awards", "items": [{ "title": "Young Designers Prize", "text": "Shortlisted for Tram 9", "note": "2025" }, { "title": "Packaging of the Year", "text": "Silver for Halva", "note": "2024" }] }
+  ]
+}

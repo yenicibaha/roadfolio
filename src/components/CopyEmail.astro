@@ -1,6 +1,6 @@
 ---
-import { site } from "../lib/portfolio";
-import { labels as t } from "../lib/labels";
+import { open } from "../lib/portfolio";
+const { site, t } = open(Astro.url);
 interface Props { label?: string }
 const { label = site.email } = Astro.props;
 ---

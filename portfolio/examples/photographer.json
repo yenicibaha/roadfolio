@@ -1,0 +1,38 @@
+{
+  "profession": "photographer",
+  "role": "Documentary photographer",
+  "intro": "I photograph people at work, mostly before sunrise and mostly on film.",
+  "status": "Available for assignments",
+  "theme": "mono",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "First Boat", "text": "Forty mornings with the last fishing crew of a small harbour.", "short": "Forty mornings at sea", "details": "35 mm film, 2026", "url": "https://example.com", "button": "See the series" },
+    { "name": "Night Shift", "text": "Bakers, nurses and drivers, photographed at four in the morning.", "short": "Awake at four", "details": "Digital, 2025", "url": "https://example.com", "button": "See the series" },
+    { "name": "Salt Lake", "text": "A white summer where the only colour is people.", "short": "A white summer", "details": "Medium format, 2025", "url": "https://example.com", "button": "See the series" },
+    { "name": "Backstage", "text": "Two minutes before the curtain, in eleven theatres.", "short": "Before the curtain", "details": "35 mm film, 2024", "url": "https://example.com", "button": "See the series" },
+    { "name": "Grandmothers", "text": "Portraits in the chair each of them would not give up.", "short": "Portraits in one chair", "details": "Medium format, 2024", "url": "https://example.com", "button": "See the series" },
+    { "name": "Wedding, Uninvited", "text": "Real celebrations from the edge of the dance floor.", "short": "From the dance floor's edge", "details": "Digital, 2023", "url": "https://example.com", "button": "See the series" }
+  ],
+  "more": [
+    { "name": "Platform 2", "url": "https://example.com", "text": "One bench, one year, every kind of goodbye.", "details": "35 mm film, 2023" },
+    { "name": "Greenhouse", "url": "https://example.com", "text": "Plants that outgrew the buildings made for them.", "details": "Digital, 2022" },
+    { "name": "Fog", "url": "https://example.com", "text": "Seven bridges on the seven days you could not see them.", "details": "Large format, 2022" }
+  ],
+  "jobs": [
+    { "company": "Independent", "role": "Photographer", "from": "2021", "text": "Assignments for magazines, theatres and aid organisations." },
+    { "company": "The Daily Harbour", "role": "Staff photographer", "from": "2018", "to": "2021", "text": "News, portraits and one very long election night." }
+  ],
+  "education": [
+    { "school": "School of Visual Arts", "text": "BA Photography", "dates": "2014 – 2018" }
+  ],
+  "skills": [
+    ["Assignments", "Reportage, portraits, theatre"],
+    ["Weddings", "Small ones, in natural light"],
+    ["Prints", "Darkroom and archival prints"],
+    ["Equipment", "Leica M6, Hasselblad 500, Nikon Z8"]
+  ],
+  "extra": [
+    { "title": "Exhibitions", "items": [{ "title": "First Boat", "text": "City Gallery, solo", "note": "2026" }, { "title": "New Documentary", "text": "House of Photography, group", "note": "2024" }] }
+  ]
+}

@@ -33,7 +33,7 @@ main, .top { max-width: 960px; margin: 0 auto; }
 .top, section { background: var(--sheet); border: 1px solid var(--line); }
 /* Boxes with an open stretch between them: the road behind shows there. */
 section { border-top: 0; }
-#projects, #github, #experience, #contact { margin-top: var(--gap); border-top: 1px solid var(--line); }
+#projects, #more, #experience, .extra, #contact { margin-top: var(--gap); border-top: 1px solid var(--line); }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
@@ -73,6 +73,10 @@ h3 { font-size: 18px; line-height: 1.4; }
 .posters article { display: flex; flex-direction: column; }
 .poster { display: block; border-bottom: 1px solid var(--line); }
 .poster img { display: block; width: 100%; height: auto; aspect-ratio: 2048 / 1000; object-fit: cover; }
+/* The shape of the pictures: "pictures" in portfolio.json, or the usual one of the profession. */
+.photo .poster img { aspect-ratio: 3 / 2; }
+.square .poster img { aspect-ratio: 1; }
+.tall .poster img { aspect-ratio: 3 / 4; }
 .body { display: flex; flex-direction: column; flex: 1; padding: 20px var(--pad); }
 .body h3 { margin-bottom: 4px; }
 .body .muted { margin-top: 6px; font-size: 15px; }
@@ -86,16 +90,22 @@ h3 { font-size: 18px; line-height: 1.4; }
 .contact a:hover, .contact .copy:hover { background: var(--text); color: var(--bg); }
 
 .row { display: grid; grid-template-columns: 192px 1fr; }
+.row.plain { grid-template-columns: 1fr; }
+.row.plain > :first-child { border: 0; font-size: inherit; line-height: inherit; }
+.extra + .extra { margin-top: 0; border-top: 0; }
+.drive .extra + .extra { margin-top: 0; }
+.address { text-align: center; }
 .row + .row { border-top: 1px solid var(--line); }
 .row > * { padding: 18px var(--pad); }
 .row > :first-child { border-right: 1px solid var(--line); font-size: 15px; line-height: 27px; }
 .row > p:first-child { white-space: nowrap; }
 
 @media (min-width: 701px) {
+  .posters:is(.square, .tall) { grid-template-columns: repeat(3, 1fr); }
   /* An odd last project fills the whole row. */
-  .posters article:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
-  .posters article:last-child:nth-child(odd) > * { flex: 0 0 50%; }
-  .posters article:last-child:nth-child(odd) .poster { border: 0; border-right: 1px solid var(--line); }
+  .posters:not(.square, .tall) article:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
+  .posters:not(.square, .tall) article:last-child:nth-child(odd) > * { flex: 0 0 50%; }
+  .posters:not(.square, .tall) article:last-child:nth-child(odd) .poster { border: 0; border-right: 1px solid var(--line); }
 }
 @media (max-width: 700px) {
   :root { --pad: 16px; --gap: 230px; }
@@ -106,14 +116,17 @@ h3 { font-size: 18px; line-height: 1.4; }
   .intro h1 { padding: 56px 0 44px; }
   .intro .links { display: grid; grid-template-columns: auto auto; }
   .posters { grid-template-columns: 1fr; }
+  .tall article { display: grid; grid-template-columns: 40% 1fr; }
+  .tall .poster { border: 0; border-right: 1px solid var(--line); }
   .repos { grid-template-columns: 1fr 1fr; }
   .contact a, .contact .copy { padding-inline: 8px; }
   .row { grid-template-columns: 1fr; }
   .row > :first-child { border-right: 0; padding-bottom: 0; }
   .row > :last-child { padding-top: 2px; }
 }
-@media (max-width: 480px) { .music span { display: none; } .music::before { content: "♪"; } }
+@media (max-width: 480px) { .top a, .top button { padding: 0 7px; font-size: 14px; white-space: nowrap; } .music span { display: none; } .music::before { content: "♪"; } }
 @media (max-width: 385px) { .top a, .top button { padding: 0 5px; font-size: 13px; } .music::after { margin-left: 5px; } }
+@media (max-width: 345px) { .top a, .top button { padding: 0 3px; font-size: 12px; } .contact a { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .credit { padding: 4px 10px; font-size: 9px; color: rgb(214 219 240 / 0.62); }
 .credit a { color: inherit; text-decoration: none; }
@@ -124,7 +137,7 @@ h3 { font-size: 18px; line-height: 1.4; }
 .stage li { padding: 18px var(--pad); }
 .stage li + li { border-top: 1px solid var(--line); }
 .drive { --sheet: rgb(6 8 22 / 0.86); }
-.drive :is(#projects, #github, #experience) { margin-top: 92vh; margin-top: 92svh; }
+.drive :is(#projects, #more, #experience, .extra) { margin-top: 92vh; margin-top: 92svh; }
 .drive .intro { background: rgb(6 8 22 / 0.72); }
 .drive .stage { height: calc((var(--n) + 0.9) * 78vh + 100vh); margin: 0 calc(50% - 50vw); border: 0; background: none; }
 .drive .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
@@ -136,6 +149,4 @@ h3 { font-size: 18px; line-height: 1.4; }
 .drive #contact { margin-top: 0; }
 .drive main { padding-bottom: 74vh; padding-bottom: 74svh; }
 @media (prefers-reduced-motion: reduce) { .drive .stage li { transition: none; } }
-.use { position: fixed; z-index: 5; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 10px 16px; background: var(--accent); color: #1a1208; font-weight: 600; text-decoration: none; }
-.use:hover { background: var(--accent-light); text-decoration: underline; }
 @media (max-width: 1100px) { .drive .stage li { bottom: calc(76px + env(safe-area-inset-bottom)); } }

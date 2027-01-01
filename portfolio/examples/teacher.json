@@ -1,0 +1,38 @@
+{
+  "profession": "teacher",
+  "role": "Physics teacher",
+  "intro": "I teach physics with bicycles, kites and a very long rope.",
+  "status": "Two places free for private lessons",
+  "theme": "forest",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "Physics on a Bicycle", "text": "Forces, gears and balance, outdoors, in six lessons.", "short": "Forces, outdoors", "details": "Ages 12 to 15, 6 lessons", "url": "https://example.com", "button": "See the course" },
+    { "name": "Build a Radio", "text": "Students go home with a radio they soldered.", "short": "A radio you made", "details": "Ages 14 to 18, 8 lessons", "url": "https://example.com", "button": "See the course" },
+    { "name": "The Kite Lab", "text": "Lift, drag and a windy hill.", "short": "Lift, drag, a windy hill", "details": "Ages 10 to 13, 4 lessons", "url": "https://example.com", "button": "See the course" },
+    { "name": "Exam Calm", "text": "A month of short, steady preparation.", "short": "Short, steady preparation", "details": "Ages 17 to 18, 4 weeks", "url": "https://example.com", "button": "See the course" },
+    { "name": "Kitchen Experiments", "text": "Thirty safe experiments with what is already at home.", "short": "Thirty experiments at home", "details": "Free worksheets", "url": "https://example.com", "button": "Download" },
+    { "name": "Night Sky Club", "text": "One telescope, one roof, every clear Friday.", "short": "Every clear Friday", "details": "All ages", "url": "https://example.com", "button": "Join" }
+  ],
+  "more": [
+    { "name": "Ask Me Why", "url": "https://example.com", "text": "Two-minute videos that answer students' questions.", "details": "120 videos" },
+    { "name": "Numbers for Parents", "url": "https://example.com", "text": "How to help with homework without doing it.", "details": "Evening workshop" },
+    { "name": "Teacher's Box", "url": "https://example.com", "text": "My slides, tests and mistakes, free to reuse.", "details": "Free materials" }
+  ],
+  "jobs": [
+    { "company": "Harbour High School", "role": "Physics teacher", "from": "2019", "text": "Years 8 to 12, and the science fair." },
+    { "company": "City Science Centre", "role": "Workshop leader", "from": "2016", "to": "2019", "text": "Ran weekend labs for families." }
+  ],
+  "education": [
+    { "school": "City University", "text": "MSc Physics Education", "dates": "2011 – 2016" }
+  ],
+  "skills": [
+    ["At school", "Physics and science, years 8 to 12"],
+    ["Private lessons", "One to one, in person or online"],
+    ["Workshops", "For schools, museums and teachers"],
+    ["Languages", "English, German, sign language basics"]
+  ],
+  "extra": [
+    { "title": "Certificates", "items": [{ "title": "Teaching licence", "text": "Secondary education", "note": "2016" }, { "title": "Outdoor first aid", "text": "Renewed every two years", "note": "2026" }] }
+  ]
+}

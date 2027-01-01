@@ -2,15 +2,15 @@
 import Layout from "../layouts/Layout.astro";
 import CopyEmail from "./CopyEmail.astro";
 import Road from "./Road.astro";
-import { at, projects, site } from "../lib/portfolio";
-import { labels as t } from "../lib/labels";
+import { at, demo, open } from "../lib/portfolio";
+import Trades from "./Trades.astro";
 
+const { site, t, shape, projects, more, github } = open(Astro.url), sample = Astro.url.pathname.includes("/for/");
 /** Put one track in assets/music and the button appears. */
 const music = site.music && Object.values(import.meta.glob<string>("../assets/music/*.{m4a,mp3}", { eager: true, query: "?url", import: "default" }))[0];
-const github = site.github && `https://github.com/${site.github}`;
 ---
 
-<Layout title={`${site.name} – ${site.role}`} description={site.intro} path="/">
+<Layout title={`${site.name} – ${site.role}`} description={site.intro} path="/" index={!sample}>
   <Road />
   <header class="top">
     <nav>
@@ -36,20 +36,20 @@ const github = site.github && `https://github.com/${site.github}`;
 
     <section id="projects">
       <h2>{t.projects}</h2>
-      <div class="posters">
+      <div class:list={["posters", shape]}>
         {projects.map((p, i) => (
           <article>
-            <a class="poster" href={p.live ?? p.code} tabindex="-1">
+            <a class="poster" href={p.url ?? p.code} tabindex="-1">
               {p.picture
                 ? <img src={p.picture.src} width={p.picture.width} height={p.picture.height} alt={p.name} decoding="async" loading={i < 2 ? "eager" : "lazy"} />
-                : <img src={p.cover} alt="" width="2048" height="1000" loading={i < 2 ? "eager" : "lazy"} />}
+                : <img src={p.cover} alt="" loading={i < 2 ? "eager" : "lazy"} />}
             </a>
             <div class="body">
               <h3>{p.name}</h3>
               <p>{p.text}</p>
-              <p class="muted">{p.tech}</p>
+              {p.details && <p class="muted">{p.details}</p>}
               <p class="links">
-                {p.live && <a href={p.live} aria-label={`${p.name}: ${p.liveLabel ?? t.live}`}>{p.liveLabel ?? t.live}</a>}
+                {p.url && <a href={p.url} aria-label={`${p.name}: ${p.button}`}>{p.button}</a>}
                 {p.code && <a href={p.code} aria-label={`${p.name}: ${t.code}`}>{t.code}</a>}
               </p>
             </div>
@@ -58,19 +58,19 @@ const github = site.github && `https://github.com/${site.github}`;
       </div>
     </section>
 
-    {site.repos.length > 0 && (
-      <section id="github">
+    {more.length > 0 && (
+      <section id="more">
         <h2>{t.more}</h2>
         <ul class="repos">
-          {site.repos.map((r) => (
+          {more.map((r) => (
             <li>
-              <h3><a href={r.url}>{r.name}</a></h3>
+              <h3>{r.url ? <a href={at(r.url)}>{r.name}</a> : r.name}</h3>
               <p>{r.text}</p>
-              <p class="muted">{[r.year, r.tech].filter(Boolean).join(" · ")}</p>
+              <p class="muted">{[r.year, r.details].filter(Boolean).join(" · ")}</p>
             </li>
           ))}
         </ul>
-        {github && <p class="cell"><a href={`${github}?tab=repositories`}>{t.allRepos}</a></p>}
+        {github && site.profession === "developer" && <p class="cell"><a href={`${github}?tab=repositories`}>{t.allRepos}</a></p>}
       </section>
     )}
 
@@ -98,6 +98,16 @@ const github = site.github && `https://github.com/${site.github}`;
       </section>
     )}
 
+    {site.extra.map((x) => (
+      <section class="extra">
+        <h2>{x.title}</h2>
+        {x.text && <p class="cell">{x.text}</p>}
+        {x.items.map((e) => (
+          <div class:list={["row", { plain: !e.note }]}>{e.note && <p class="muted">{e.note}</p>}<div><h3>{e.url ? <a href={at(e.url)}>{e.title}</a> : e.title}</h3>{e.text && <p>{e.text}</p>}</div></div>
+        ))}
+      </section>
+    ))}
+
     {site.about && (
       <section>
         <h2>{t.about}</h2>
@@ -118,14 +128,15 @@ const github = site.github && `https://github.com/${site.github}`;
       <h2>{t.contact}</h2>
       <ul class="contact">
         {site.email && <li><CopyEmail /></li>}
+        {site.phone && <li><a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a></li>}
         {github && <li><a href={github}>GitHub</a></li>}
         {site.links.map((l) => <li><a href={at(l.url)}>{l.label}</a></li>)}
       </ul>
+      {site.address && <p class="cell address">{site.address}</p>}
       <p class="credit">Made with <a href="https://github.com/yenicibaha/roadfolio">roadfolio</a>. 3D: <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>
     </section>
   </main>
-  {/* Only while the sample person is still in portfolio.json. */}
-  {site.name === "Ada Park" && <a class="use" href="https://github.com/yenicibaha/roadfolio">Use it on GitHub</a>}
+  {demo && <Trades />}
 </Layout>
 
 <script>

@@ -1,0 +1,38 @@
+{
+  "profession": "musician",
+  "role": "Cellist and composer",
+  "intro": "I write for cello, tape machines and rooms with a good echo.",
+  "status": "On tour this spring",
+  "theme": "night",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "Low Tide", "text": "Eight pieces for cello and a harbour at night.", "short": "Cello and a harbour", "details": "Album, 2026", "url": "https://example.com", "button": "Listen" },
+    { "name": "Paper Moon", "text": "A slow waltz recorded in one take.", "short": "A waltz in one take", "details": "Single, 2026", "url": "https://example.com", "button": "Listen" },
+    { "name": "Rooms", "text": "Each piece was written for the room it was recorded in.", "short": "Nine rooms, nine pieces", "details": "Album, 2025", "url": "https://example.com", "button": "Listen" },
+    { "name": "The Ferryman", "text": "Music for a film with almost no words.", "short": "A film without words", "details": "Film score, 2025", "url": "https://example.com", "button": "Watch" },
+    { "name": "Live at the Cistern", "text": "An hour underground with a nine-second echo.", "short": "A nine-second echo", "details": "Live album, 2024", "url": "https://example.com", "button": "Listen" },
+    { "name": "Small Hours", "text": "Lullabies for people who cannot sleep.", "short": "For people who can't sleep", "details": "EP, 2023", "url": "https://example.com", "button": "Listen" }
+  ],
+  "more": [
+    { "name": "Northern Line", "url": "https://example.com", "text": "String quartet in four stations.", "details": "Chamber music, 2023" },
+    { "name": "Thread", "url": "https://example.com", "text": "A duet with a loom.", "details": "Single, 2022" },
+    { "name": "Winter Songs", "url": "https://example.com", "text": "Six old songs with new harmonies.", "details": "EP, 2021" }
+  ],
+  "jobs": [
+    { "company": "City Chamber Orchestra", "role": "Cellist", "from": "2021", "text": "Forty concerts a season and the occasional solo." },
+    { "company": "Conservatory", "role": "Teaching assistant", "from": "2019", "to": "2021", "text": "Cello and chamber music for first-year students." }
+  ],
+  "education": [
+    { "school": "City Conservatory", "text": "MMus Cello Performance", "dates": "2014 – 2019" }
+  ],
+  "skills": [
+    ["On stage", "Solo, quartet, orchestra"],
+    ["For film", "Scores, themes, sound design"],
+    ["Lessons", "Cello, all ages, in person or online"],
+    ["Instruments", "Cello, viola da gamba, tape loops"]
+  ],
+  "extra": [
+    { "title": "Next concerts", "items": [{ "title": "The Cistern", "text": "Low Tide, solo", "note": "12 March" }, { "title": "Harbour Hall", "text": "With the City Chamber Orchestra", "note": "4 April" }] }
+  ]
+}

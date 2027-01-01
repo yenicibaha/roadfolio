@@ -1,0 +1,38 @@
+{
+  "profession": "writer",
+  "role": "Novelist and journalist",
+  "intro": "I write about ordinary people on the one day that changes everything.",
+  "status": "New novel out in May",
+  "theme": "sunset",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "The Lift Operator", "text": "A novel set in one building, over one power cut.", "short": "One building, one power cut", "details": "Novel, 2027", "url": "https://example.com", "button": "Read a chapter" },
+    { "name": "Salt in the Coffee", "text": "Three sisters inherit a café and its debts.", "short": "Three sisters, one café", "details": "Novel, 2024", "url": "https://example.com", "button": "Read a chapter" },
+    { "name": "Walking Home", "text": "An essay about covering 412 kilometres with the wrong shoes.", "short": "412 km, wrong shoes", "details": "Essay, 2026", "url": "https://example.com", "button": "Read" },
+    { "name": "Lost Property", "text": "Short stories from a railway office.", "short": "Stories from a railway office", "details": "Stories, 2022", "url": "https://example.com", "button": "Read a chapter" },
+    { "name": "The Last Typist", "text": "A profile of the woman who still types a city's wills.", "short": "The woman who types wills", "details": "Reportage, 2025", "url": "https://example.com", "button": "Read" },
+    { "name": "Letters to a Lighthouse", "text": "A children's book about waiting for an answer.", "short": "A book about waiting", "details": "Children's book, 2021", "url": "https://example.com", "button": "Look inside" }
+  ],
+  "more": [
+    { "name": "Who Owns the Sea", "url": "https://example.com", "text": "An investigation into a beach with eleven owners.", "details": "Reportage, 2023" },
+    { "name": "Notes on Queues", "url": "https://example.com", "text": "Small observations, standing up.", "details": "Column, weekly" },
+    { "name": "Dictionary of Rain", "url": "https://example.com", "text": "Forty words for weather, and the people who used them.", "details": "Essay, 2020" }
+  ],
+  "jobs": [
+    { "company": "The Weekly Review", "role": "Staff writer", "from": "2022", "text": "Long reads on work, cities and the sea." },
+    { "company": "Northlight Press", "role": "Editor", "from": "2017", "to": "2022", "text": "Edited fiction in translation." }
+  ],
+  "education": [
+    { "school": "City University", "text": "MA Literature", "dates": "2012 – 2017" }
+  ],
+  "skills": [
+    ["Fiction", "Novels, stories, children's books"],
+    ["Journalism", "Reportage, profiles, columns"],
+    ["Editing", "Fiction and translation"],
+    ["Talks", "Readings, panels, workshops"]
+  ],
+  "extra": [
+    { "title": "Prizes", "items": [{ "title": "First Novel Prize", "text": "Winner, Salt in the Coffee", "note": "2024" }, { "title": "Reportage Award", "text": "Shortlist, Who Owns the Sea", "note": "2023" }] }
+  ]
+}

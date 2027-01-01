@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { at, site } from "../lib/portfolio";
-import { labels as t } from "../lib/labels";
+import { at, open } from "../lib/portfolio";
+const { site, t } = open(Astro.url);
 ---
 
 <Layout title={`${t.notFound} – ${site.name}`} description={t.notFound} path="/404" index={false}>

@@ -1,4 +1,5 @@
-import { site } from "../lib/portfolio";
+import { open } from "../lib/portfolio";
+const { site } = open(new URL("https://x.dev/"));
 
 /** Your initials on a dark tile. Put your own favicon.svg in public and delete this file to replace it. */
 const initials = site.name.split(/\s+/).map((w) => [...w][0]).filter((c) => /[\p{L}\p{N}]/u.test(c ?? "")).slice(0, 2).join("").toUpperCase();

@@ -1,0 +1,38 @@
+{
+  "profession": "chef",
+  "role": "Chef",
+  "intro": "I cook what the boats and the market bring in, over fire, for thirty people a night.",
+  "status": "Open Wednesday to Sunday",
+  "theme": "sunset",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "Burnt Leek", "text": "A whole leek cooked black, opened at the table, with almond and orange.", "short": "Black outside, sweet inside", "details": "Starter, winter", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Octopus, Slowly", "text": "Six hours in its own juice and two minutes on the fire.", "short": "Six hours, two minutes", "details": "Main, all year", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Tomato Water", "text": "Everything good about August, in a clear glass.", "short": "August in a glass", "details": "Starter, summer", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Fire Bread", "text": "A 48-hour dough baked straight on the coals.", "short": "Bread from the coals", "details": "With every table", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Lamb Neck", "text": "The cheapest cut, treated like the best one.", "short": "The best cheap cut", "details": "Main, autumn", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Burnt Milk", "text": "My grandmother's pudding, a little more burnt.", "short": "Grandmother's, more burnt", "details": "Dessert, all year", "url": "https://example.com", "button": "See the recipe" }
+  ],
+  "more": [
+    { "name": "Sea Fennel Pickle", "url": "https://example.com", "text": "Picked on the cliff, eaten with everything.", "details": "Pantry" },
+    { "name": "Fig Leaf Ice Cream", "url": "https://example.com", "text": "Tastes of coconut. Contains no coconut.", "details": "Dessert, summer" },
+    { "name": "Staff Rice", "url": "https://example.com", "text": "What we eat at five, now on the menu by demand.", "details": "Main, all year" }
+  ],
+  "jobs": [
+    { "company": "Ada's Kitchen", "role": "Chef and owner", "from": "2022", "text": "Thirty seats, one fire, a menu that changes every week." },
+    { "company": "Hotel Lighthouse", "role": "Sous chef", "from": "2018", "to": "2022", "text": "Ran a kitchen of fourteen." }
+  ],
+  "education": [
+    { "school": "Culinary Institute", "text": "Professional cookery", "dates": "2014 – 2016" }
+  ],
+  "skills": [
+    ["At the restaurant", "Dinner for thirty, Wednesday to Sunday"],
+    ["At your place", "Private dinners for six to twenty"],
+    ["Classes", "Fire, fish and bread, on Mondays"],
+    ["For brands", "Recipes, menus, food styling"]
+  ],
+  "extra": [
+    { "title": "Visit", "items": [{ "title": "Opening hours", "text": "Wednesday to Sunday, from 18:30" }, { "title": "Address", "text": "Harbour Street 12, by the old customs house" }] }
+  ]
+}

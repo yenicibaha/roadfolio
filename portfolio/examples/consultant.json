@@ -1,0 +1,38 @@
+{
+  "profession": "consultant",
+  "role": "Operations consultant",
+  "intro": "I help small companies find the three days a week they lose to confusion.",
+  "status": "One place free this quarter",
+  "theme": "night",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "The Two-Week Look", "text": "I sit with your team, watch the work and show you where time goes.", "short": "See where time goes", "details": "2 weeks, fixed price", "url": "https://example.com", "button": "Learn more" },
+    { "name": "Calm Warehouse", "text": "How a family wholesaler halved its late orders.", "short": "Half the late orders", "details": "Case study, retail", "url": "https://example.com", "button": "Read" },
+    { "name": "Meeting Diet", "text": "Keep the four meetings you need and bury the rest.", "short": "Keep four meetings", "details": "Workshop, 1 day", "url": "https://example.com", "button": "Learn more" },
+    { "name": "First Hire", "text": "Job description, interviews and the first ninety days.", "short": "Your first ninety days", "details": "4 weeks", "url": "https://example.com", "button": "Learn more" },
+    { "name": "Clinic Without Queues", "text": "A dental practice where nobody waits longer than ten minutes.", "short": "Nobody waits ten minutes", "details": "Case study, health", "url": "https://example.com", "button": "Read" },
+    { "name": "Numbers on One Page", "text": "The seven figures you need to check every Monday.", "short": "Seven figures, every Monday", "details": "3 weeks", "url": "https://example.com", "button": "Learn more" }
+  ],
+  "more": [
+    { "name": "Handover", "url": "https://example.com", "text": "Retire without the phone ringing.", "details": "3 months" },
+    { "name": "Office Hours", "url": "https://example.com", "text": "Ask me anything for forty minutes.", "details": "Online" },
+    { "name": "The Friday Letter", "url": "https://example.com", "text": "One useful idea a week, in under two minutes.", "details": "Newsletter" }
+  ],
+  "jobs": [
+    { "company": "Park Advisory", "role": "Founder", "from": "2021", "text": "Work with companies of five to fifty people." },
+    { "company": "Northlight Group", "role": "Operations manager", "from": "2015", "to": "2021", "text": "Ran logistics for three countries." }
+  ],
+  "education": [
+    { "school": "Business School", "text": "MSc Operations Management", "dates": "2013 – 2015" }
+  ],
+  "skills": [
+    ["Operations", "Processes, stock, deliveries"],
+    ["People", "Hiring, roles, handovers"],
+    ["Numbers", "Planning, pricing, weekly reports"],
+    ["How I work", "Fixed price, on site, no slides"]
+  ],
+  "extra": [
+    { "title": "What clients say", "items": [{ "title": "“We got our Fridays back.”", "text": "Owner, family wholesaler" }, { "title": "“Nobody has asked me where the form is since.”", "text": "Manager, dental practice" }] }
+  ]
+}

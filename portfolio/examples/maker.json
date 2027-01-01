@@ -1,0 +1,38 @@
+{
+  "profession": "maker",
+  "role": "Ceramicist",
+  "intro": "I make plates, lamps and bowls that are meant to be used, dropped and made again.",
+  "status": "The next firing is in February",
+  "theme": "sunset",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "projects": [
+    { "name": "Everyday Plate", "text": "The plate I eat from, in four glazes.", "short": "The plate I eat from", "details": "Stoneware, 24 cm", "url": "https://example.com", "button": "Buy" },
+    { "name": "Moon Lamp", "text": "Porcelain thin enough to let the light through.", "short": "Porcelain full of light", "details": "Porcelain, 30 cm", "url": "https://example.com", "button": "Buy" },
+    { "name": "Ash Bowl", "text": "Glazed with the ash of last winter's wood.", "short": "Glazed with winter's ash", "details": "Stoneware, 16 cm", "url": "https://example.com", "button": "Buy" },
+    { "name": "Two-Handed Cup", "text": "For cold mornings and no phone.", "short": "For cold mornings", "details": "Stoneware, 300 ml", "url": "https://example.com", "button": "Buy" },
+    { "name": "Long Vase", "text": "Made for one branch.", "short": "Made for one branch", "details": "Porcelain, 42 cm", "url": "https://example.com", "button": "Buy" },
+    { "name": "Salt Pig", "text": "Keeps salt dry and looks like its name.", "short": "Keeps your salt dry", "details": "Earthenware, 12 cm", "url": "https://example.com", "button": "Buy" }
+  ],
+  "more": [
+    { "name": "Egg Tray", "url": "https://example.com", "text": "Twelve small dents, each pressed by hand.", "details": "Stoneware" },
+    { "name": "Tile No. 7", "url": "https://example.com", "text": "A wall tile that is never the same twice.", "details": "Made to order" },
+    { "name": "Mended", "url": "https://example.com", "text": "Broken pieces, repaired with gold-coloured seams.", "details": "One of a kind" }
+  ],
+  "jobs": [
+    { "company": "Ada Park Ceramics", "role": "Founder", "from": "2020", "text": "A studio, a shop window and a gas kiln." },
+    { "company": "Kiln House", "role": "Apprentice", "from": "2017", "to": "2020", "text": "Threw four thousand bowls and kept one." }
+  ],
+  "education": [
+    { "school": "School of Craft", "text": "Diploma in Ceramics", "dates": "2015 – 2017" }
+  ],
+  "skills": [
+    ["Shop", "Ready pieces, sent in recycled boxes"],
+    ["To order", "Tableware for homes and restaurants"],
+    ["Classes", "Wheel throwing, Saturdays, six people"],
+    ["Techniques", "Throwing, slip casting, ash glazes"]
+  ],
+  "extra": [
+    { "title": "Where to find it", "items": [{ "title": "The studio", "text": "Open on Fridays, Harbour Street 12" }, { "title": "Museum shop", "text": "City Museum of Craft" }] }
+  ]
+}

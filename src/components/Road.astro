@@ -1,9 +1,10 @@
 ---
 // The road behind the page. Scrolling drives the car, shows all of it between the sections, walks around it at the skills
 // and parks it at the contact.
-import { site } from "../lib/portfolio";
+import { open } from "../lib/portfolio";
 import model from "../assets/models/beetle.glb?url";
 import skin from "../assets/models/beetle.webp?url";
+const { site } = open(Astro.url);
 ---
 
 <canvas class="road" aria-hidden="true" data-car={JSON.stringify({ model, skin, plate: site.plate })}></canvas>

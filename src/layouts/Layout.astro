@@ -4,9 +4,10 @@ import "@fontsource/inter/latin-ext-400.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-ext-600.css";
 import "../styles/global.css";
-import { at, projects, site } from "../lib/portfolio";
+import { at, open } from "../lib/portfolio";
 
 interface Props { title: string; description: string; path: string; index?: boolean }
+const { site, projects, github } = open(Astro.url);
 const { title, description, path, index = true } = Astro.props;
 const abs = (p: string) => new URL(at(p), Astro.site).toString();
 // Tells search engines whose site this is.
@@ -14,8 +15,8 @@ const schema = {
   "@context": "https://schema.org", "@type": "ProfilePage", url: abs(path), name: title,
   mainEntity: {
     "@type": "Person", name: site.name, jobTitle: site.role, description: site.intro, url: abs("/"),
-    sameAs: [site.github && `https://github.com/${site.github}`, ...site.links.map((l) => l.url)].filter((u) => u && /^https?:/.test(u)),
-    subjectOf: projects.map((p) => ({ "@type": "CreativeWork", name: p.name, url: p.live ?? p.code })),
+    sameAs: [github, ...site.links.map((l) => l.url)].filter((u) => u && /^https?:/.test(u)),
+    subjectOf: projects.map((p) => ({ "@type": "CreativeWork", name: p.name, url: p.url ?? p.code })),
   },
 };
 ---

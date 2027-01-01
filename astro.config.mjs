@@ -5,5 +5,5 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: process.env.SITE || "https://example.com",
   base: process.env.BASE || "/",
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes("/for/") })],
 });
