@@ -39,32 +39,43 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
       void main(){ float t = mix(-sqrt(${REAR}.), sqrt(${FAR}. + 45.), uv.y), d = t*abs(t) + 3.9; w = vec2(mid + position.x*300., s + d); bend = vec2(road(w.y), (road(w.y+.05) - road(w.y-.05))/.1);
         float h = .55*sin(w.y*.083) + .3*sin(w.y*.19) - base; rise = .55*.083*cos(w.y*.083) + .3*.19*cos(w.y*.19); p = vec3(w.x, h, -d); gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
     fragmentShader: `uniform sampler2D asphalt, floor_; uniform float half_; uniform vec3 land; varying vec2 w, bend; varying vec3 p; varying float rise; ${NOISE} ${LIGHT}
+      #define TEX(map, k) textureGrad(map, w*(k), gx*(k), gy*(k)).rgb
       float line(float v, float width){ float f = fwidth(v); return (1. - smoothstep(width - f*.5, width + f, abs(v)))*min(1., width*2.5/f + .25); }
       /** Thin cracks where the cells of a grid meet. */
       float crack(vec2 q){ q += (noise(q*3.) - .5)*.2; vec2 i = floor(q), f = fract(q); float a = 9., b = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y), o = g + vec2(hash(i + g), hash(i + g + 31.)) - f; float d = dot(o, o); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }
       void main(){
         float off = (w.x - bend.x)/sqrt(1. + bend.y*bend.y), r = abs(off)/half_, soft = fwidth(off)/half_*1.2, away = distance(p, cameraPosition), near = 1. - smoothstep(2., 11., away), patch_ = noise(w*.35)*.6 + noise(w*1.7)*.4, lane = off/half_;
         vec3 up = normalize(vec3(0., 1., rise));
+        // Every place is either road or land, and only what shows there is worked out.
+        vec2 gx = dFdx(w), gy = dFdy(w); float ragged = noise(w*7.)*.5 + noise(w*23.)*.5, onRoad = 1. - smoothstep(1., 1. + soft, r + (ragged - .5)*.035), onGravel = 1. - smoothstep(1.06, 1.3 + soft, r + (ragged - .5)*.22);
+        float dash = line(off, half_*.019)*smoothstep(.0, .012, fract(w.y/1.15))*smoothstep(.46, .448, fract(w.y/1.15)), edge = line(abs(off) - half_*.9, half_*.019), track = 0., mend = 0., paint = 0., fade = 1. - smoothstep(4., 15., away);
+        vec3 k = vec3(0.), bump = vec3(0.), tar = vec3(0.), t = vec3(.5);
+        if (onRoad < 1.) {
         // woods floor
-        vec3 f1 = texture2D(floor_, w*1.9).rgb, f2 = texture2D(floor_, w.yx*.47 + .37).rgb, ground = mix(f1, f2, .3 + .3*smoothstep(3., 14., away)); ground = ground*ground*1.5 + ground*.05; ground *= mix(vec3(1.), land/max(land.r, max(land.g, land.b)), .3)*(.55 + patch_*.8);
+        vec3 f1 = TEX(floor_, 1.9), f2 = textureGrad(floor_, w.yx*.47 + .37, gx.yx*.47, gy.yx*.47).rgb, ground = mix(f1, f2, .3 + .3*smoothstep(3., 14., away)); ground = ground*ground*1.5 + ground*.05; ground *= mix(vec3(1.), land/max(land.r, max(land.g, land.b)), .3)*(.55 + patch_*.8);
         // gravel beside the road
-        vec3 g = texture2D(asphalt, w*1.05).rgb; float ragged = noise(w*7.)*.5 + noise(w*23.)*.5; vec3 gravel = vec3(.19,.175,.155)*(.35 + g.b*1.25)*(.7 + patch_*.5);
+        vec3 g = onGravel > 0. ? TEX(asphalt, 1.05) : vec3(.5), gravel = vec3(.19,.175,.155)*(.35 + g.b*1.25)*(.7 + patch_*.5); k = mix(ground, gravel, onGravel); bump = mix(vec3((f1.g - .2)*.3, 0., (f1.r - .2)*.3)*near, vec3(g.r - .5, 0., g.g - .5), onGravel);
+        }
+        if (onRoad > 0.) {
         // asphalt: stones, tracks polished by tyres, a dark line of oil, cracks and mended places
-        vec3 t = texture2D(asphalt, w*2.9).rgb; float fade = 1. - smoothstep(4., 15., away); t = mix(vec3(.5,.5,.4), t, fade); float big = texture2D(asphalt, w*.31).b;
-        float track = smoothstep(.15, .02, abs(abs(abs(lane) - .47) - .2)), oil = smoothstep(.17, .0, abs(abs(lane) - .47))*.6; vec2 m = floor(vec2(lane > 0. ? 1. : 0., w.y*.16)); float mend = step(.8, hash(m + 5.))*step(.16, fract(w.y*.16))*step(.08, abs(lane))*step(abs(lane), .86);
-        float split = 0., old = smoothstep(.5, .72, noise(w*.9 + 11.))*(1. - mend)*near; if (old > 0. && r < 1.) split = smoothstep(.022, .0, crack(w*vec2(3.1, 2.1)))*old; vec3 tar = vec3(.052,.054,.06)*(.35 + t.b*1.5)*(.72 + big*.5)*(1. - oil*.35)*(1. + track*.12)*(1. - mend*.34)*(1. - split*.75);
-        float rub = smoothstep(.16, .5, noise(w*31.)*.5 + t.b*.75), dash = line(off, half_*.019)*smoothstep(.0, .012, fract(w.y/1.15))*smoothstep(.46, .448, fract(w.y/1.15)), edge = line(abs(off) - half_*.9, half_*.019), paint = max(dash, edge)*(.45 + .55*rub); tar = mix(tar, mix(vec3(.5), vec3(.62,.44,.15), dash)*(.6 + t.b*.5), paint);
-        float onRoad = 1. - smoothstep(1., 1. + soft, r + (ragged - .5)*.035), onGravel = 1. - smoothstep(1.06, 1.3 + soft, r + (ragged - .5)*.22);
-        vec3 k = mix(mix(ground, gravel, onGravel), tar, onRoad), bump = mix(vec3((f1.g - .2)*.3, 0., (f1.r - .2)*.3)*near, mix(vec3(g.r - .5, 0., g.g - .5), vec3(t.r - .5, 0., t.g - .5)*.8*fade*(1. - track*.35), onRoad), max(onRoad, onGravel)), n = normalize(up + vec3(bump.x, 0., bump.z)*1.1);
+        t = fade > 0. ? mix(vec3(.5,.5,.4), TEX(asphalt, 2.9), fade) : vec3(.5,.5,.4); float big = TEX(asphalt, .31).b;
+        track = smoothstep(.15, .02, abs(abs(abs(lane) - .47) - .2));
+        float oil = smoothstep(.17, .0, abs(abs(lane) - .47))*.6; vec2 m = floor(vec2(lane > 0. ? 1. : 0., w.y*.16)); mend = step(.8, hash(m + 5.))*step(.16, fract(w.y*.16))*step(.08, abs(lane))*step(abs(lane), .86);
+        float split = 0., old = smoothstep(.5, .72, noise(w*.9 + 11.))*(1. - mend)*near; if (old > 0. && r < 1.) split = smoothstep(.022, .0, crack(w*vec2(3.1, 2.1)))*old; tar = vec3(.052,.054,.06)*(.35 + t.b*1.5)*(.72 + big*.5)*(1. - oil*.35)*(1. + track*.12)*(1. - mend*.34)*(1. - split*.75);
+        if (max(dash, edge) > 0.) paint = max(dash, edge)*(.45 + .55*smoothstep(.16, .5, noise(w*31.)*.5 + t.b*.75)); tar = mix(tar, mix(vec3(.5), vec3(.62,.44,.15), dash)*(.6 + t.b*.5), paint);
+        k = mix(k, tar, onRoad); bump = mix(bump, vec3(t.r - .5, 0., t.g - .5)*.8*fade*(1. - track*.35), onRoad);
+        }
+        vec3 n = normalize(up + vec3(bump.x, 0., bump.z)*1.1);
         vec3 c = k*shine(p, n, onRoad > .5 ? 0. : .25), v = normalize(cameraPosition - p);
         // the road is a little damp: it draws the lamps and the sky out towards the eye
-        float gloss = onRoad*(1. - paint*.5)*(.5 + track*.5 + mend*.3)*(.55 + .6*smoothstep(.35, .7, noise(w*vec2(.8, .5)))); vec3 wet = vec3(0.);
-        if (gloss > 0.) for (int i = 0; i < ${10}; i++) { vec3 l = lamps[i] - p; float q = dot(l, l); if (q > 90.) continue; vec3 h = normalize(l/sqrt(q) + v); wet += lampC*pow(max(0., dot(n, h)), 70.)*2.6/(.6 + q*.22)*(1. - q/90.); }
-        wet += sunC*pow(max(0., dot(n, normalize(sunD + v))), 50.)*1.7; float fres = pow(1. - max(0., dot(n, v)), 5.); c += (wet*.34 + mix(fogC, glowC, pow(max(0., dot(reflect(-v, up), sunD)), 12.))*fres*.55)*gloss;
+        float gloss = onRoad > 0. ? onRoad*(1. - paint*.5)*(.5 + track*.5 + mend*.3)*(.55 + .6*smoothstep(.35, .7, noise(w*vec2(.8, .5)))) : 0.; vec3 wet = vec3(0.);
+        if (gloss > 0.) for (int i = max(nearest(p), 0), to = min(i + 4, 10); i < to; i++) { vec3 l = lamps[i] - p; float q = dot(l, l); if (q > 90.) continue; vec3 h = normalize(l/sqrt(q) + v); wet += lampC*pow(max(0., dot(n, h)), 70.)*2.6/(.6 + q*.22)*(1. - q/90.); }
+        if (gloss > 0.) { wet += sunC*pow(max(0., dot(n, normalize(sunD + v))), 50.)*1.7; float fres = pow(1. - max(0., dot(n, v)), 5.); c += (wet*.34 + mix(fogC, glowC, pow(max(0., dot(reflect(-v, up), sunD)), 12.))*fres*.55)*gloss; }
         gl_FragColor = vec4(haze(c, p), 1.);
       }`,
   }));
-  ground.frustumCulled = false; ground.renderOrder = -1; scene.add(ground);
+  ground.frustumCulled = false; ground.renderOrder = 8; // after what stands on it, so that nothing is worked out twice
+  scene.add(ground);
 
   // ---- all that stands beside it, in one group that the road pulls past the car
   const sides = createSides(renderer, look, art, phone), sky = createSky(look, dawn, sun); scene.add(sides.root, sky);
@@ -81,8 +92,11 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
 
   let width = 1, height = 1, depth = 4, size = 0.6, focal = 1, reach = 1, bottom = 1, target = scrollY, now = scrollY, pending = false, last = 0, odd = false, way = 0, steer = 0, lean = 0, before = 0;
   let stops: Stop[] = [], stage = { top: 1e9, long: 0 }, close = { from: 1e9, angle: 0.12, stays: 1e9 }, shade = 0.7;
-  const pace = createPace(renderer, () => fit());
-  function fit() { renderer.setSize(width, height, false); const r = renderer.getPixelRatio(); film.size(Math.round(width * r), Math.round(height * r)); }
+  // The canvas keeps the sharpness of the display. Only the picture behind it gets lighter while the car moves.
+  let DISPLAY = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(DISPLAY); let sharp = false, able = true, slow = 0;
+  const pace = createPace(0.7, 1.3, Math.min(DISPLAY, 1.5), () => fit());
+  /** A device that is busy or weak gets a smaller canvas too, once and for good. */
+  function fit() { if (pace.ratio < 0.95 && DISPLAY > 1.5) { DISPLAY = 1.5; able = false; sharp = false; renderer.setPixelRatio(DISPLAY); renderer.setSize(width, height, false); } const r = sharp ? DISPLAY : pace.ratio; film.size(Math.round(width * r), Math.round(height * r), sharp ? "rest" : "drive"); }
   const spot = new Vector3(), dir = new Vector3(), FOV = MathUtils.radToDeg(2 * Math.atan(0.5 / 0.9)), ease = MathUtils.smootherstep;
   /** The page without the stretch on which the car stands. */
   const driven = (top: number) => top - MathUtils.clamp(top - stage.top, 0, stage.long);
@@ -119,12 +133,14 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
     film.draw(scene, camera, U.time.value); onDraw(stage.long && now > stage.top - height * 0.35 && now < stage.top + stage.long + height * 0.12 ? MathUtils.clamp((now - stage.top) / stage.long, 0, 0.9999) : -1);
   }
   const m_ = new Vector3();
-  let rest = 0;
+  let rest = 0, rest_ = 0;
   function frame(ms: number) {
     const gap = ms - last, dt = MathUtils.clamp(gap / 1000, 0.001, 0.05); last = ms; // the first gap can be negative
     now = still ? target : MathUtils.damp(now, target, 6, dt); if (Math.abs(now - target) < 0.3) now = target;
-    const calm = now === target; rest = calm ? rest + 1 : 0; pace.tick(gap, calm); U.time.value += still ? 0 : dt;
-    odd = !odd; if (!calm || !odd || rest < 12) draw(dt); // at rest only the sky moves: half the pictures are enough
+    const calm = now === target; rest = calm ? rest + 1 : 0; if (!calm && rest_ > 2) pace.tick(gap); rest_ = calm ? 0 : rest_ + 1;
+    { const f = able && rest > 10; if (f !== sharp) { sharp = f; slow = 0; fit(); } else if (sharp && rest > 16 && gap < 250) { slow = slow * 0.9 + gap * 0.1; if (rest > 50 && slow > 24) able = false; } } // too slow for every pixel: stay light
+    U.time.value += still ? 0 : dt;
+    odd = !odd; if (!calm || rest < 13 || (rest < 240 ? odd : rest % 4 === 0)) draw(dt); // at rest only the sky moves: fewer pictures are enough
     if (!document.hidden && (!still || rest < 20)) requestAnimationFrame(frame); else pending = false;
   }
   const wake = () => { rest = 0; if (!pending && !document.hidden) { pending = true; last = performance.now(); requestAnimationFrame(frame); } }; document.addEventListener("visibilitychange", wake);
@@ -139,12 +155,15 @@ export async function createRoad(canvas: HTMLCanvasElement, still: boolean, file
     end = START + driven(close.stays) * SPEED + depth; sides.plant({ x, y, slope: (s) => slope(x, s), half, end, size }); wake();
   }
   function resize() {
-    width = canvas.clientWidth; height = innerHeight; fit();
+    width = canvas.clientWidth; height = innerHeight; renderer.setSize(width, height, false); fit();
     focal = height * 0.9; camera.aspect = width / height; camera.fov = FOV; depth = (EYE * 0.9) / (FOOT - HORIZON);
     // Next to the boxes where there is room, else behind them.
     const margin = (width - SHEET) / 2, roomy = margin > 90, road = roomy ? Math.min(margin * 0.43, 170) : Math.min(width * 0.235, 120);
     reach = roomy ? SHEET / 2 + Math.min(margin * 0.5, 260) : width / 2 - road * 1.1; half = (road * depth) / focal; size = (half * CAR) / LANE; car.root.scale.setScalar(size); uniforms.half_.value = half; measure();
   }
   resize(); now = target = Math.min(scrollY, bottom); before = START + driven(Math.min(now, close.stays)) * SPEED; draw(); sides.warm(() => draw()); draw();
-  return { drive(top: number) { target = MathUtils.clamp(top, 0, bottom); wake(); }, resize, measure, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio: pace.ratio, now, bottom, shot: shot(now), stage, stops, end, size }) };
+  /** Milliseconds for the quickest of some pictures at a place on the page, waiting for the graphics card each time. */
+  const bench = (top: number, ratio: number, n = 12) => { const gl = renderer.getContext(), px = new Uint8Array(4), old = now; film.size(Math.round(width * ratio), Math.round(height * ratio)); now = top; const one = () => { draw(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); let ms = 1e3; for (let i = 0; i < n; i++) { const t = performance.now(); one(); ms = Math.min(ms, performance.now() - t); } now = old; fit(); return +ms.toFixed(1); };
+  pace.guess(bench(now, pace.ratio, 4)); draw();
+  return { drive(top: number) { target = MathUtils.clamp(top, 0, bottom); wake(); }, resize, measure, bench, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio: pace.ratio, now, bottom, shot: shot(now), stage, stops, end, size }) };
 }

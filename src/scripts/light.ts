@@ -1,19 +1,23 @@
-import { Color, FrontSide, DoubleSide, InstancedBufferAttribute, ShaderMaterial, Vector3, type InstancedMesh, type Texture } from "three";
+import { Color, DataTexture, FrontSide, LinearFilter, RedFormat, RepeatWrapping, DoubleSide, InstancedBufferAttribute, ShaderMaterial, Vector3, type InstancedMesh, type Texture } from "three";
 
 // One set of lights for everything that is drawn here: sky, moon or rising sun, street lamps and the car's own lamps.
 // Lengths are in road units; one is about eight metres.
 export const LAMPS = 10;
+/** Even noise, made once. Reading it costs a fraction of working it out for every pixel. */
+const dust = () => { let seed = 7; const t = new DataTexture(Uint8Array.from({ length: 65536 }, () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 256), 256, 256, RedFormat); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = t.magFilter = LinearFilter; t.needsUpdate = true; return t; };
 export const U = {
   hemi: { value: new Color() }, under: { value: new Color() }, sunC: { value: new Color() }, sunD: { value: new Vector3(0, 1, 0) }, lampC: { value: new Color() }, lamps: { value: Array.from({ length: LAMPS }, () => new Vector3(0, -99, 0)) },
-  car: { value: new Vector3() }, ahead: { value: new Vector3(0, 0, -1) }, metre: { value: 1 }, fogC: { value: new Color() }, glowC: { value: new Color() }, time: { value: 0 }, clear: { value: 0 },
+  row: { value: new Vector3(0, 1, 0) }, car: { value: new Vector3() }, ahead: { value: new Vector3(0, 0, -1) }, metre: { value: 1 }, fogC: { value: new Color() }, glowC: { value: new Color() }, time: { value: 0 }, clear: { value: 0 }, dust: { value: dust() },
 };
-export const NOISE = `float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
-  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hash(i), hash(i + vec2(1.,0.)), f.x), mix(hash(i + vec2(0.,1.)), hash(i + 1.), f.x), f.y); }`;
-export const LIGHT = `uniform vec3 hemi, under, sunC, sunD, lampC, lamps[${LAMPS}], car, ahead, fogC, glowC; uniform float metre;
+export const NOISE = `uniform sampler2D dust; float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return texture2D(dust, (i + f + .5)/256.).r; }`;
+export const LIGHT = `uniform vec3 hemi, under, sunC, sunD, lampC, lamps[${LAMPS}], row, car, ahead, fogC, glowC; uniform float metre;
   /** The headlamps and the red glow behind, in metres from the car. */
   vec3 beams(vec3 p){ vec2 to = (p.xz - car.xz)*metre; float f = dot(to, ahead.xz), s = dot(to, vec2(-ahead.z, ahead.x)), away = max(f - 1.7, 0.), h = max(p.y - car.y, 0.)*metre;
     vec3 c = vec3(1.,.83,.6)*smoothstep(0., 2.4, away)*exp(-away*.055)*smoothstep(1.3 + away*.42, .1, abs(s))*exp(-h*.5/(1. + away*.12))*3.4; float b = max(-f - 1.9, 0.); return c + vec3(1.,.05,.025)*step(1.5, -f)*exp(-b*.75 - s*s*.5 - h)*.9; }
-  vec3 street(vec3 p, vec3 n, float soft){ vec3 c = vec3(0.); for (int i = 0; i < ${LAMPS}; i++) { vec3 l = lamps[i] - p; float q = dot(l, l); if (q > 30.) continue; float k = 1. - q/30.; c += lampC*(max(0., dot(n, l)/sqrt(q)) + soft*.5)*k*k/(.35 + q); } return c; }
+  /** The lamps stand at even distances along the road: the first of the few that reach this place. */
+  int nearest(vec3 p){ return int(floor((row.x - p.z)/row.y + .5)) - 1; }
+  vec3 street(vec3 p, vec3 n, float soft){ vec3 c = vec3(0.); int near = nearest(p), to = min(near + 3, ${LAMPS}); for (int i = max(near, 0); i < to; i++) { vec3 l = lamps[i] - p; float q = dot(l, l); if (q > 30.) continue; float k = 1. - q/30.; c += lampC*(max(0., dot(n, l)/sqrt(q)) + soft*.5)*k*k/(.35 + q); } return c; }
   vec3 shine(vec3 p, vec3 n, float soft){ vec3 c = mix(under, hemi, n.y*.5 + .5) + sunC*max(0., (dot(n, sunD) + soft)/(1. + soft));
     return c + street(p, n, soft) + beams(p)*(.55 + .45*soft); }
   vec3 haze(vec3 c, vec3 p){ vec3 v = p - cameraPosition; float d = length(v), k = smoothstep(6., 88., d)*.97; return mix(c, mix(fogC, glowC, pow(max(0., dot(v/d, sunD)), 9.)*.75), k); }`;

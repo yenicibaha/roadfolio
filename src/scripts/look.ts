@@ -1,8 +1,12 @@
-import { AdditiveBlending, HalfFloatType, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Camera, type WebGLRenderer } from "three";
+import { AdditiveBlending, HalfFloatType, RGBFormat, UnsignedInt101111Type, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Camera, type WebGLRenderer } from "three";
 
 /** Draws in high dynamic range, lets bright things bleed a little as they do in a lens, and tones the picture for the screen. */
 export function createLook(renderer: WebGLRenderer) {
-  const full = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }), steps = Array.from({ length: 5 }, () => new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false }));
+  // Eleven bits a colour and no transparency: half the memory to move, and no difference to see.
+  const small = renderer.extensions.has("EXT_color_buffer_float") ? { type: UnsignedInt101111Type, format: RGBFormat } : { type: HalfFloatType };
+  // One set for the drive and a sharper one for standing still. Both are kept, so that changing between them costs nothing.
+  const set = (samples: number) => ({ full: new WebGLRenderTarget(4, 4, { ...small, samples }), steps: Array.from({ length: 4 }, () => new WebGLRenderTarget(4, 4, { ...small, depthBuffer: false })) });
+  const sets = { drive: set(2), rest: set(2) }; let { full, steps } = sets.drive;
   const flat = new Scene(), eye = new OrthographicCamera(-1, 1, 1, -1, 0, 1), sheet = new Mesh(new PlaneGeometry(2, 2)); sheet.frustumCulled = false; flat.add(sheet);
   const make = (fragmentShader: string, more: object = {}) => new ShaderMaterial({ uniforms: { map: { value: null }, glow: { value: null }, px: { value: new Vector2() }, time: { value: 0 }, first: { value: 0 } }, vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader, depthTest: false, depthWrite: false, blending: NoBlending, ...more });
   const down = make(`uniform sampler2D map; uniform vec2 px; uniform float first; varying vec2 u;
@@ -16,7 +20,8 @@ export function createLook(renderer: WebGLRenderer) {
       c = mix(c*12.92, 1.055*pow(max(c, 0.), vec3(1./2.4)) - .055, step(.0031308, c)); gl_FragColor = vec4(c + (fract(sin(dot(gl_FragCoord.xy + time, vec2(12.9898, 78.233)))*43758.5453) - .5)/255., 1.); }`);
   const pass = (m: ShaderMaterial, to: WebGLRenderTarget | null) => { sheet.material = m; renderer.setRenderTarget(to); renderer.render(flat, eye); };
   return {
-    size(w: number, h: number) { full.setSize(w, h); steps.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); },
+    /** The size to draw in. The picture is always stretched over the whole canvas. */
+    size(w: number, h: number, which: keyof typeof sets = "drive") { ({ full, steps } = sets[which]); full.setSize(w, h); steps.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); },
     draw(scene: Scene, camera: Camera, time: number) {
       renderer.setRenderTarget(full); renderer.render(scene, camera);
       let from = full; steps.forEach((t, i) => { down.uniforms.map.value = from.texture; down.uniforms.px.value.set(0.75 / t.width, 0.75 / t.height); down.uniforms.first.value = i ? 0 : 1; pass(down, t); from = t; });

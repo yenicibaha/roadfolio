@@ -12,7 +12,7 @@ export type Pictures = Record<keyof Land, Texture>;
 const maker = (seed: number) => { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; return { r, R: (a: number, b: number) => a + r() * (b - a) }; };
 
 export async function loadLand(files: Land): Promise<Pictures> {
-  const loader = new TextureLoader(), all = await Promise.all(Object.entries(files).map(async ([k, url]) => { const t = await loader.loadAsync(url); t.anisotropy = k === "asphalt" || k === "floor" ? 16 : 4; if (["asphalt", "floor", "bark"].includes(k)) t.wrapS = t.wrapT = RepeatWrapping; return [k, t]; }));
+  const loader = new TextureLoader(), all = await Promise.all(Object.entries(files).map(async ([k, url]) => { const t = await loader.loadAsync(url); t.anisotropy = k === "asphalt" || k === "floor" ? 8 : 4; if (["asphalt", "floor", "bark"].includes(k)) t.wrapS = t.wrapT = RepeatWrapping; return [k, t]; }));
   return Object.fromEntries(all);
 }
 
@@ -20,7 +20,7 @@ export async function loadLand(files: Land): Promise<Pictures> {
 export function createSky(look: Look, dawn: { value: number }, sun: { value: Vector3 }) {
   const root = new Group(), moon = new Vector3(-0.3, 0.2, -0.94).normalize();
   const dome = new Mesh(new SphereGeometry(900, 48, 32), new ShaderMaterial({
-    side: BackSide, depthWrite: false, uniforms: { zenith: { value: look.zenith }, horizon: { value: look.horizon }, moon: { value: moon }, time: U.time, dawn, sun },
+    side: BackSide, depthWrite: false, uniforms: { zenith: { value: look.zenith }, horizon: { value: look.horizon }, moon: { value: moon }, time: U.time, dust: U.dust, dawn, sun },
     vertexShader: "varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }",
     fragmentShader: `uniform vec3 zenith, horizon, moon, sun; uniform float time, dawn; varying vec3 v; ${NOISE}
       float cloud(vec2 p){ return noise(p)*.5 + noise(p*2.1 + 3.)*.27 + noise(p*4.3 + 8.)*.15 + noise(p*9.)*.08; }
@@ -32,10 +32,11 @@ export function createSky(look: Look, dawn: { value: number }, sun: { value: Vec
         vec3 puff = mix(horizon*1.15 + vec3(.02) + vec3(.34,.33,.4)*pow(m, 10.)*(.5 + edge), mix(vec3(.34,.2,.3), vec3(1.3,.62,.36), edge*(.25 + .75*pow(s, 2.))), dawn); c = mix(c, puff, k*.72);
         float d = smoothstep(.99955, .9997, m); c = mix(c, vec3(1.5,1.42,1.28)*(.72 + .28*noise(q.xy*90.)*noise(q.xy*210. + 4.)*2.), d*night*night*night*(1. - k*.6)); c += vec3(6.,3.6,1.7)*smoothstep(.99952, .9998, dot(q, sun))*smoothstep(0., .3, dawn);
         gl_FragColor = vec4(c, 1.); }`,
-  })); dome.renderOrder = -3; root.add(dome);
+  })); dome.renderOrder = 9; // after everything that hides it
+  root.add(dome);
   // Three ridges with woods on them, paler the further they are. The nearest has a few villages.
   for (const [far, high, pale, seed, tree] of [[700, 74, 0.66, 1.3, 0.3], [520, 44, 0.42, 4.1, 0.7], [380, 22, 0.2, 8.7, 1]] as const) {
-    const o = new Mesh(new CylinderGeometry(far, far, 200, 160, 1, true).translate(0, 70, 0), new ShaderMaterial({ side: BackSide, depthWrite: false, transparent: true, uniforms: { near: { value: look.land.clone().multiplyScalar(0.3) }, fogC: U.fogC, glowC: U.glowC, sun, dawn, time: U.time }, vertexShader: "varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }",
+    const o = new Mesh(new CylinderGeometry(far, far, 200, 160, 1, true).translate(0, 70, 0), new ShaderMaterial({ side: BackSide, depthWrite: false, transparent: true, uniforms: { near: { value: look.land.clone().multiplyScalar(0.3) }, fogC: U.fogC, glowC: U.glowC, sun, dawn, time: U.time, dust: U.dust }, vertexShader: "varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }",
       fragmentShader: `uniform vec3 near, fogC, glowC, sun; uniform float dawn, time; varying vec3 v; ${NOISE} void main(){ float a = atan(v.x, v.z), x = a*${(far / 9).toFixed(1)}; float h = ${high.toFixed(1)}*max(.12, .55 + .25*sin(a*5. + ${seed.toFixed(1)}) + .16*sin(a*13. + ${(seed * 3).toFixed(1)}) + .09*sin(a*31. + ${(seed * 5).toFixed(1)}));
         float t = fract(x), tip = (1. - abs(t - .5)*2.)*(.5 + hash(vec2(floor(x), ${seed.toFixed(1)}))), t2 = fract(x*1.7 + .4), tip2 = (1. - abs(t2 - .5)*2.)*(.4 + hash(vec2(floor(x*1.7 + .4), 3.))); h += max(tip, tip2)*${(far * 0.011 * tree).toFixed(2)};
         float e = fwidth(v.y - h) + .01, cover = smoothstep(e, -e, v.y - h); vec3 d = normalize(v); float s = pow(max(0., dot(d, sun)), 9.); vec3 c = mix(near*(.8 + .4*noise(vec2(x*.7, v.y*.4))), mix(fogC, glowC, s*.75), ${pale.toFixed(2)} + .25*(1. - smoothstep(0., 30., v.y)));
@@ -150,6 +151,7 @@ export function createSides(renderer: WebGLRenderer, look: Look, art: Pictures, 
         for (const o of [poles, heads, rails, cats, posts, eyes]) { let n = 0; for (const m of (o.userData.list ?? []) as Matrix4[]) { const v = -m.elements[14] - s; if (v > -BACK && v < AHEAD && n < o.instanceMatrix.count) o.setMatrixAt(n++, m); } o.count = n; send(o); }
       }
       let i = Math.max(0, lamps.findIndex((l) => l.s > s - 9)); for (let k = 0; k < LAMPS; k++, i++) { const l = lamps[i]; if (l) U.lamps.value[k].set(l.x, l.y + root.position.y, -(l.s - root.position.z)); else U.lamps.value[k].set(0, -99, 0); }
+      if (lamps.length > 1) U.row.value.set(U.lamps.value[0].z, lamps[1].s - lamps[0].s, 0);
     },
   };
 }
